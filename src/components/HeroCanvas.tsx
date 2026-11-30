@@ -3,148 +3,164 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
-// Real-time 3D sculpted liquid-chrome / oxidized-silver artifact shader
-const SCULPTURE_VERT = /* glsl */ `
-  uniform float uTime;
-  uniform vec2 uPointer;
-
-  varying vec3 vNormal;
-  varying vec3 vWorldPos;
-  varying float vDisp;
-
-  vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
-  vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
-  vec4 permute(vec4 x) { return mod289(((x * 34.0) + 1.0) * x); }
-  vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
-
-  float snoise(vec3 v) {
-    const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
-    const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
-    vec3 i  = floor(v + dot(v, C.yyy));
-    vec3 x0 = v - i + dot(i, C.xxx);
-    vec3 g = step(x0.yzx, x0.xyz);
-    vec3 l = 1.0 - g;
-    vec3 i1 = min(g.xyz, l.zxy);
-    vec3 i2 = max(g.xyz, l.zxy);
-    vec3 x1 = x0 - i1 + C.xxx;
-    vec3 x2 = x0 - i2 + C.yyy;
-    vec3 x3 = x0 - D.yyy;
-    i = mod289(i);
-    vec4 p = permute(permute(permute(
-              i.z + vec4(0.0, i1.z, i2.z, 1.0))
-            + i.y + vec4(0.0, i1.y, i2.y, 1.0))
-            + i.x + vec4(0.0, i1.x, i2.x, 1.0));
-    float n_ = 0.142857142857;
-    vec3 ns = n_ * D.wyz - D.xzx;
-    vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
-    vec4 x_ = floor(j * ns.z);
-    vec4 y_ = floor(j - 7.0 * x_);
-    vec4 x = x_ * ns.x + ns.yyyy;
-    vec4 y = y_ * ns.x + ns.yyyy;
-    vec4 h = 1.0 - abs(x) - abs(y);
-    vec4 b0 = vec4(x.xy, y.xy);
-    vec4 b1 = vec4(x.zw, y.zw);
-    vec4 s0 = floor(b0) * 2.0 + 1.0;
-    vec4 s1 = floor(b1) * 2.0 + 1.0;
-    vec4 sh = -step(h, vec4(0.0));
-    vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
-    vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
-    vec3 p0 = vec3(a0.xy, h.x);
-    vec3 p1 = vec3(a0.zw, h.y);
-    vec3 p2 = vec3(a1.xy, h.z);
-    vec3 p3 = vec3(a1.zw, h.w);
-    vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
-    p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
-    vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
-    m = m * m;
-    return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
-  }
-
+const MASK_VERT = /* glsl */ `
+  varying vec2 vUv;
   void main() {
-    float t = uTime * 0.35;
-    float n1 = snoise(position * 1.45 + vec3(t, -t * 0.6, t * 0.4));
-    float n2 = snoise(position * 3.2 - vec3(t * 0.8, t * 0.5, -t * 0.3));
-    // Sharp gothic-chrome ridges
-    float ridge = (1.0 - abs(n1)) * 0.22 + n2 * 0.08;
-    float disp = ridge + (uPointer.x - 0.5) * 0.04;
-
-    vec3 displaced = position + normal * disp;
-    vec4 worldPos = modelMatrix * vec4(displaced, 1.0);
-
-    vDisp = ridge;
-    vWorldPos = worldPos.xyz;
-    vNormal = normalize(mat3(modelMatrix) * normalize(normal + vec3(n2 * 0.25)));
-
-    gl_Position = projectionMatrix * viewMatrix * worldPos;
+    vUv = uv;
+    gl_Position = vec4(position, 1.0);
   }
 `;
 
-const SCULPTURE_FRAG = /* glsl */ `
+// Interactive Oxidized Silver + X-Ray Lens + Sobel Edge Radiography + Expanding Scan Pulse
+const MASK_FRAG = /* glsl */ `
   precision highp float;
 
-  uniform float uTime;
+  uniform sampler2D uTexture;
+  uniform vec2 uResolution;
+  uniform vec2 uImageSize;
   uniform vec2 uPointer;
+  uniform float uPointerActive;
+  uniform float uTime;
+  uniform float uXrayMix;
+  uniform float uPulse;
+  uniform vec2 uPulseOrigin;
 
-  varying vec3 vNormal;
-  varying vec3 vWorldPos;
-  varying float vDisp;
+  varying vec2 vUv;
+
+  // Aspect-preserving cover/contain fit so the mask never stretches
+  vec2 fitContain(vec2 uv, vec2 res, vec2 img) {
+    float screenRatio = res.x / max(res.y, 1.0);
+    float imgRatio = img.x / max(img.y, 1.0);
+    vec2 scale = vec2(1.0);
+    if (screenRatio > imgRatio) {
+      scale.x = screenRatio / imgRatio;
+    } else {
+      scale.y = imgRatio / screenRatio;
+    }
+    return (uv - 0.5) * scale + 0.5;
+  }
+
+  float luma(vec3 c) {
+    return dot(c, vec3(0.299, 0.587, 0.114));
+  }
 
   void main() {
-    vec3 N = normalize(vNormal);
-    vec3 V = normalize(cameraPosition - vWorldPos);
+    vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
 
-    // Dramatic chiaroscuro studio lights (sterling silver key + tarnished bone rim + cold underlight)
-    vec3 keyDir = normalize(vec3(-0.65 + (uPointer.x - 0.5) * 1.2, 0.85 + (uPointer.y - 0.5) * 0.8, 0.65));
-    vec3 rimDir = normalize(vec3(0.85, -0.35, -0.55));
-    vec3 backDir = normalize(vec3(-0.2, -0.9, -0.4));
+    // Subtle physical parallax as pointer moves
+    vec2 parallax = (uPointer - 0.5) * 0.024 * uPointerActive;
+    vec2 baseUv = fitContain(vUv - parallax, uResolution, uImageSize);
 
-    float diff = max(dot(N, keyDir), 0.0);
-    float specKey = pow(max(dot(reflect(-keyDir, N), V), 0.0), 42.0);
-    float specBroad = pow(max(dot(reflect(-keyDir, N), V), 0.0), 9.0);
-    float specRim = pow(max(dot(reflect(-rimDir, N), V), 0.0), 18.0);
-    float rimBack = pow(max(dot(N, backDir), 0.0), 2.0);
-    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+    // Distance to cursor in aspect-corrected space
+    float dist = length((vUv - uPointer) * aspect);
+    float lensRadius = 0.23;
+    float lensMask = smoothstep(lensRadius, lensRadius * 0.68, dist) * uPointerActive;
+    float lensRing = smoothstep(0.008, 0.001, abs(dist - lensRadius * 0.92)) * uPointerActive;
 
-    // Liquid chrome environment reflection bands (Chrome Hearts / oxidized silver patina)
-    vec3 R = reflect(-V, N);
-    float envBand1 = smoothstep(0.15, 0.92, sin(R.y * 7.5 + R.x * 3.0 + uTime * 0.4) * 0.5 + 0.5);
-    float envBand2 = smoothstep(0.65, 0.98, cos(R.x * 11.0 - R.z * 5.0) * 0.5 + 0.5);
+    // Subtle glass magnification inside the lens
+    vec2 lensUv = baseUv - (vUv - uPointer) * 0.055 * lensMask;
 
-    vec3 obsidian = vec3(0.014, 0.014, 0.018);
-    vec3 pewter = vec3(0.14, 0.142, 0.155);
-    vec3 sterling = vec3(0.92, 0.925, 0.95);
-    vec3 bone = vec3(0.82, 0.77, 0.68);
+    // Sample mask texture cleanly (pitch black outside bounds)
+    vec3 texColor = vec3(0.0);
+    float inBounds =
+      step(0.0, lensUv.x) * step(lensUv.x, 1.0) *
+      step(0.0, lensUv.y) * step(lensUv.y, 1.0);
 
-    // Base oxidized dark metal with engraved patina in crevices
-    float cavity = smoothstep(0.0, 0.28, vDisp);
-    vec3 color = mix(obsidian, pewter, diff * 0.75 + cavity * 0.35);
+    if (inBounds > 0.5) {
+      texColor = texture2D(uTexture, lensUv).rgb;
+    }
 
-    // Chrome specular bands & sharp silver highlights
-    color += sterling * envBand1 * (0.28 + 0.35 * fresnel);
-    color += bone * envBand2 * 0.22;
-    color += sterling * specBroad * 0.38;
-    color += sterling * specKey * 1.15;
-    color += bone * specRim * 0.65;
-    color += sterling * fresnel * 0.85;
-    color += bone * rimBack * 0.18;
+    // Sobel edge detection for X-Ray filigree engraving contours
+    vec2 texel = vec2(1.6) / max(uImageSize, vec2(1.0));
+    float tl = luma(texture2D(uTexture, clamp(lensUv + vec2(-texel.x,  texel.y), 0.0, 1.0)).rgb);
+    float tc = luma(texture2D(uTexture, clamp(lensUv + vec2(0.0,       texel.y), 0.0, 1.0)).rgb);
+    float tr = luma(texture2D(uTexture, clamp(lensUv + vec2( texel.x,  texel.y), 0.0, 1.0)).rgb);
+    float ml = luma(texture2D(uTexture, clamp(lensUv + vec2(-texel.x,  0.0),     0.0, 1.0)).rgb);
+    float mr = luma(texture2D(uTexture, clamp(lensUv + vec2( texel.x,  0.0),     0.0, 1.0)).rgb);
+    float bl = luma(texture2D(uTexture, clamp(lensUv + vec2(-texel.x, -texel.y), 0.0, 1.0)).rgb);
+    float bc = luma(texture2D(uTexture, clamp(lensUv + vec2(0.0,      -texel.y), 0.0, 1.0)).rgb);
+    float br = luma(texture2D(uTexture, clamp(lensUv + vec2( texel.x, -texel.y), 0.0, 1.0)).rgb);
 
-    // Fine silver-gelatin film grain
-    float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-    color += (grain - 0.5) * 0.02;
+    float gx = -tl - 2.0 * ml - bl + tr + 2.0 * mr + br;
+    float gy = -tl - 2.0 * tc - tr + bl + 2.0 * bc + br;
+    float edge = clamp(length(vec2(gx, gy)) * 2.4, 0.0, 1.0) * inBounds;
+
+    float baseLuma = luma(texColor) * inBounds;
+
+    // 1. Surface Mode: deep oxidized sterling silver + subtle warm bone specular
+    vec3 pitchBlack = vec3(0.008, 0.008, 0.012);
+    vec3 silverTone = vec3(0.91, 0.91, 0.94);
+    vec3 boneTone = vec3(0.80, 0.75, 0.66);
+
+    float spotlight = exp(-dist * 3.1) * 0.55 * uPointerActive;
+    vec3 surfaceColor = mix(pitchBlack, texColor * silverTone, 0.86 + spotlight);
+    surfaceColor += boneTone * edge * (0.14 + 0.35 * spotlight);
+
+    // 2. X-Ray Radiography Mode: inverted luminous bone/silver contour glow + scanlines
+    float scanline = 0.88 + 0.12 * sin(vUv.y * uResolution.y * 0.65 - uTime * 3.0);
+    float maskPresence = smoothstep(0.04, 0.25, baseLuma);
+    float xrayGlow = pow(1.0 - baseLuma, 1.7) * maskPresence * 0.42 + edge * 1.15;
+    vec3 xrayColor = pitchBlack + mix(silverTone, boneTone, edge) * xrayGlow * scanline;
+
+    // Combine: global X-Ray toggle OR local cursor X-Ray lens (inverts under cursor when in X-Ray mode!)
+    float localReveal = mix(lensMask, 1.0 - lensMask * 0.85, uXrayMix);
+    vec3 color = mix(surfaceColor, xrayColor, clamp(localReveal, 0.0, 1.0));
+
+    // Expanding circular scan pulse on click
+    if (uPulse > 0.001 && uPulse < 1.55) {
+      float pDist = length((vUv - uPulseOrigin) * aspect);
+      float ring = smoothstep(0.055, 0.0, abs(pDist - uPulse));
+      float fade = 1.0 - smoothstep(0.8, 1.5, uPulse);
+      color += mix(boneTone, silverTone, 0.5) * ring * fade * (0.55 + edge * 1.1);
+    }
+
+    // Precision optical lens ring & micro-crosshair
+    color += boneTone * lensRing * 0.42;
+
+    // Subtle filmic grain
+    float grain = fract(sin(dot(gl_FragCoord.xy + uTime * 0.1, vec2(12.9898, 78.233))) * 43758.5453);
+    color += (grain - 0.5) * 0.016;
 
     gl_FragColor = vec4(color, 1.0);
   }
 `;
 
 interface HeroCanvasProps {
+  xrayMode: boolean;
+  pulseTrigger: number;
   onTelemetry?: (x: number, y: number) => void;
+  onCanvasClick?: () => void;
 }
 
-export function HeroCanvas({ onTelemetry }: HeroCanvasProps) {
+export function HeroCanvas({
+  xrayMode,
+  pulseTrigger,
+  onTelemetry,
+  onCanvasClick,
+}: HeroCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const telemetryRef = useRef(onTelemetry);
   telemetryRef.current = onTelemetry;
+
+  const clickCallbackRef = useRef(onCanvasClick);
+  clickCallbackRef.current = onCanvasClick;
+
+  const xrayTargetRef = useRef(xrayMode ? 1 : 0);
+  xrayTargetRef.current = xrayMode ? 1 : 0;
+
+  const pulseStartRef = useRef<{ active: boolean; x: number; y: number }>({
+    active: false,
+    x: 0.5,
+    y: 0.5,
+  });
+
   const [webglReady, setWebglReady] = useState(false);
+
+  useEffect(() => {
+    if (pulseTrigger > 0) {
+      pulseStartRef.current = { active: true, x: 0.5, y: 0.5 };
+    }
+  }, [pulseTrigger]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -158,8 +174,8 @@ export function HeroCanvas({ onTelemetry }: HeroCanvasProps) {
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: true,
+        antialias: false,
+        alpha: false,
         powerPreference: "high-performance",
       });
     } catch {
@@ -169,88 +185,57 @@ export function HeroCanvas({ onTelemetry }: HeroCanvasProps) {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     renderer.setPixelRatio(dpr);
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setClearColor(0x020203, 1);
-    renderer.domElement.className = "h-full w-full block";
+    renderer.domElement.className = "h-full w-full block cursor-crosshair";
     renderer.domElement.setAttribute("aria-hidden", "true");
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(
-      36,
-      Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
-      0.1,
-      100
-    );
-    camera.position.set(0, 0, 5.4);
-
-    const artifactGroup = new THREE.Group();
-    scene.add(artifactGroup);
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
     const uniforms = {
-      uTime: { value: 0 },
+      uTexture: { value: null as THREE.Texture | null },
+      uResolution: {
+        value: new THREE.Vector2(
+          container.clientWidth * dpr,
+          container.clientHeight * dpr
+        ),
+      },
+      uImageSize: { value: new THREE.Vector2(768, 1024) },
       uPointer: { value: new THREE.Vector2(0.5, 0.5) },
+      uPointerActive: { value: 0.0 },
+      uTime: { value: 0.0 },
+      uXrayMix: { value: xrayTargetRef.current },
+      uPulse: { value: 2.0 },
+      uPulseOrigin: { value: new THREE.Vector2(0.5, 0.5) },
     };
 
-    // 1. Central liquid-chrome sculpted torus knot relic
-    const knotGeo = new THREE.TorusKnotGeometry(1.05, 0.34, 220, 48, 2, 3);
-    const knotMat = new THREE.ShaderMaterial({
-      vertexShader: SCULPTURE_VERT,
-      fragmentShader: SCULPTURE_FRAG,
+    const loader = new THREE.TextureLoader();
+    const texture = loader.load("/images/hero-mask-relic.jpg", (loaded) => {
+      const img = loaded.image as HTMLImageElement | undefined;
+      if (img?.naturalWidth && img?.naturalHeight) {
+        uniforms.uImageSize.value.set(img.naturalWidth, img.naturalHeight);
+      }
+      setWebglReady(true);
+    });
+    texture.minFilter = THREE.LinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+    texture.generateMipmaps = false;
+    uniforms.uTexture.value = texture;
+
+    const geometry = new THREE.PlaneGeometry(2, 2);
+    const material = new THREE.ShaderMaterial({
+      vertexShader: MASK_VERT,
+      fragmentShader: MASK_FRAG,
       uniforms,
+      depthWrite: false,
+      depthTest: false,
     });
-    const knotMesh = new THREE.Mesh(knotGeo, knotMat);
-    artifactGroup.add(knotMesh);
 
-    // 2. Delicate engraved outer chrome orbital rings (moodboard HUD / gothic astrolabe feel)
-    const ringGeo1 = new THREE.TorusGeometry(1.88, 0.006, 8, 128);
-    const ringMat1 = new THREE.MeshBasicMaterial({
-      color: 0xc9bda8,
-      transparent: true,
-      opacity: 0.38,
-    });
-    const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
-    ring1.rotation.x = Math.PI * 0.36;
-    ring1.rotation.y = Math.PI * 0.18;
-    artifactGroup.add(ring1);
-
-    const ringGeo2 = new THREE.TorusGeometry(2.15, 0.004, 8, 128);
-    const ringMat2 = new THREE.MeshBasicMaterial({
-      color: 0xeceae4,
-      transparent: true,
-      opacity: 0.16,
-    });
-    const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
-    ring2.rotation.x = -Math.PI * 0.28;
-    ring2.rotation.z = Math.PI * 0.22;
-    artifactGroup.add(ring2);
-
-    // 3. Subtle suspended silver dust particles
-    const particleCount = 110;
-    const positions = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount; i++) {
-      const r = 1.9 + Math.random() * 1.9;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-      positions[i * 3 + 2] = r * Math.cos(phi);
-    }
-    const particleGeo = new THREE.BufferGeometry();
-    particleGeo.setAttribute(
-      "position",
-      new THREE.BufferAttribute(positions, 3)
-    );
-    const particleMat = new THREE.PointsMaterial({
-      color: 0xd4d6dc,
-      size: 0.022,
-      transparent: true,
-      opacity: 0.55,
-      sizeAttenuation: true,
-    });
-    const particles = new THREE.Points(particleGeo, particleMat);
-    scene.add(particles);
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
 
     const targetPointer = new THREE.Vector2(0.5, 0.5);
+    let targetActive = 0.0;
     let isVisible = true;
     let isContextLost = false;
     let rafId = 0;
@@ -262,12 +247,44 @@ export function HeroCanvas({ onTelemetry }: HeroCanvasProps) {
       const w = container.clientWidth;
       const h = container.clientHeight;
       if (w === 0 || h === 0) return;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      uniforms.uResolution.value.set(w * dpr, h * dpr);
     };
 
     const handlePointerMove = (e: PointerEvent) => {
+      const rect = container.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const inside =
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom;
+
+      if (!inside) {
+        targetActive = 0.0;
+        return;
+      }
+
+      const nx = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+      const ny = Math.min(
+        Math.max(1.0 - (e.clientY - rect.top) / rect.height, 0),
+        1
+      );
+      targetPointer.set(nx, ny);
+      targetActive = 1.0;
+
+      const now = performance.now();
+      if (telemetryRef.current && now - lastTelemetry > 50) {
+        lastTelemetry = now;
+        telemetryRef.current(nx, ny);
+      }
+    };
+
+    const handlePointerLeave = () => {
+      targetActive = 0.0;
+    };
+
+    const handleClick = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
       const nx = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
@@ -275,13 +292,8 @@ export function HeroCanvas({ onTelemetry }: HeroCanvasProps) {
         Math.max(1.0 - (e.clientY - rect.top) / rect.height, 0),
         1
       );
-      targetPointer.set(nx, ny);
-
-      const now = performance.now();
-      if (telemetryRef.current && now - lastTelemetry > 60) {
-        lastTelemetry = now;
-        telemetryRef.current(nx, ny);
-      }
+      pulseStartRef.current = { active: true, x: nx, y: ny };
+      clickCallbackRef.current?.();
     };
 
     const handleContextLost = (e: Event) => {
@@ -305,10 +317,10 @@ export function HeroCanvas({ onTelemetry }: HeroCanvasProps) {
 
     window.addEventListener("resize", handleResize);
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    container.addEventListener("pointerleave", handlePointerLeave);
+    renderer.domElement.addEventListener("click", handleClick);
     document.addEventListener("visibilitychange", handleVisibilityChange);
     renderer.domElement.addEventListener("webglcontextlost", handleContextLost);
-
-    setWebglReady(true);
 
     const animate = (now: number) => {
       rafId = window.requestAnimationFrame(animate);
@@ -318,21 +330,22 @@ export function HeroCanvas({ onTelemetry }: HeroCanvasProps) {
       lastTime = now;
 
       uniforms.uTime.value += dt;
-      uniforms.uPointer.value.lerp(targetPointer, 0.06);
+      uniforms.uPointer.value.lerp(targetPointer, 0.14);
+      uniforms.uPointerActive.value +=
+        (targetActive - uniforms.uPointerActive.value) * 0.1;
+      uniforms.uXrayMix.value +=
+        (xrayTargetRef.current - uniforms.uXrayMix.value) * 0.09;
 
-      // Slow sculptural rotation + responsive pointer tilt
-      const px = (uniforms.uPointer.value.x - 0.5) * 1.1;
-      const py = (uniforms.uPointer.value.y - 0.5) * 0.9;
-
-      knotMesh.rotation.y += dt * 0.24;
-      knotMesh.rotation.x += dt * 0.11;
-
-      artifactGroup.rotation.y += (px - artifactGroup.rotation.y) * 0.05;
-      artifactGroup.rotation.x += (-py - artifactGroup.rotation.x) * 0.05;
-
-      ring1.rotation.z += dt * 0.14;
-      ring2.rotation.y -= dt * 0.09;
-      particles.rotation.y -= dt * 0.035;
+      if (pulseStartRef.current.active) {
+        uniforms.uPulse.value = 0.0;
+        uniforms.uPulseOrigin.value.set(
+          pulseStartRef.current.x,
+          pulseStartRef.current.y
+        );
+        pulseStartRef.current.active = false;
+      } else if (uniforms.uPulse.value < 1.6) {
+        uniforms.uPulse.value += dt * 1.45;
+      }
 
       renderer.render(scene, camera);
     };
@@ -344,19 +357,16 @@ export function HeroCanvas({ onTelemetry }: HeroCanvasProps) {
       observer.disconnect();
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("pointermove", handlePointerMove);
+      container.removeEventListener("pointerleave", handlePointerLeave);
+      renderer.domElement.removeEventListener("click", handleClick);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       renderer.domElement.removeEventListener(
         "webglcontextlost",
         handleContextLost
       );
-      knotGeo.dispose();
-      knotMat.dispose();
-      ringGeo1.dispose();
-      ringMat1.dispose();
-      ringGeo2.dispose();
-      ringMat2.dispose();
-      particleGeo.dispose();
-      particleMat.dispose();
+      texture.dispose();
+      geometry.dispose();
+      material.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -367,23 +377,14 @@ export function HeroCanvas({ onTelemetry }: HeroCanvasProps) {
   return (
     <div
       ref={containerRef}
-      className="pointer-events-none absolute inset-0 overflow-hidden bg-[var(--bg)]"
-      aria-hidden="true"
+      className="absolute inset-0 overflow-hidden bg-[var(--bg)]"
     >
-      {/* Static monochrome fallback for reduced motion or WebGL failure */}
+      {/* Static fallback for reduced motion, SSR, or WebGL unavailable */}
       <div
-        className={`absolute inset-0 bg-cover bg-center transition-opacity duration-700 ${
-          webglReady ? "opacity-0" : "opacity-75"
-        }`}
-        style={{ backgroundImage: "url('/images/portfolio-mono.jpg')" }}
-      />
-      {/* Subtle radial spotlight vignette */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 50%, transparent 38%, rgba(2,2,3,0.72) 100%)",
-        }}
+        className={`pointer-events-none absolute inset-0 bg-contain bg-center bg-no-repeat transition-opacity duration-500 ${
+          webglReady ? "opacity-0" : "opacity-90"
+        } ${xrayMode ? "invert contrast-125" : ""}`}
+        style={{ backgroundImage: "url('/images/hero-mask-relic.jpg')" }}
       />
     </div>
   );

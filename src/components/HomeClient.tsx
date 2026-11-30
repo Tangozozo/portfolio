@@ -13,7 +13,9 @@ import {
   Mail,
   MapPin,
   Phone,
+  Scan,
   Terminal,
+  X,
 } from "lucide-react";
 import { HeroCanvas } from "@/components/HeroCanvas";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
@@ -23,13 +25,43 @@ import { PROJECTS } from "@/data/projects";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const RELIC_HOTSPOTS = [
+  {
+    id: "01",
+    label: "GHOUL DEX",
+    spec: "HTML 67.2% / JS 17.4% / PY 9% / CSS",
+    detail: "Python data pipeline powering a fast vanilla-JS lore encyclopedia.",
+    href: "/projects/ghoul-dex",
+    cta: "Open Dossier",
+    posClass: "left-[50%] top-[24%]",
+  },
+  {
+    id: "02",
+    label: "VINTED MONITOR",
+    spec: "PYTHON / REAL-TIME FILTERING",
+    detail: "Low-latency listing tracker with in-memory deduplication & instant alerts.",
+    href: "/projects/vinted-live-monitor",
+    cta: "Open Dossier",
+    posClass: "left-[29%] top-[53%]",
+  },
+  {
+    id: "03",
+    label: "CORE STACK",
+    spec: "NEXT.JS / THREE.JS / PYTHON",
+    detail: "Full-stack foundations, WebGL shaders, GSAP choreography & clean tooling.",
+    href: "/#capabilities",
+    cta: "Inspect Matrix",
+    posClass: "left-[50%] top-[76%]",
+  },
+] as const;
+
 const LAB_SLOTS = [
   {
     code: "LAB—01",
-    title: "3D Liquid Chrome Artifact",
-    stack: "THREE.JS / GLSL / WEBGL",
+    title: "X-Ray Relic Lens Shader",
+    stack: "THREE.JS / GLSL / SOBEL",
     status: "LIVE IN HERO",
-    note: "Real-time 3D sculpted oxidized-silver monolith with custom simplex displacement, orbital rings, and pointer-reactive lighting.",
+    note: "Pointer-reactive optical X-Ray lens with Sobel engraving detection, scan pulses, and clickable hotspots.",
   },
   {
     code: "LAB—02",
@@ -49,11 +81,21 @@ const LAB_SLOTS = [
 
 export function HomeClient() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [coords, setCoords] = useState({ x: "0.55", y: "0.52" });
+  const [coords, setCoords] = useState({ x: "0.50", y: "0.50" });
+  const [xrayMode, setXrayMode] = useState(false);
+  const [pulseTrigger, setPulseTrigger] = useState(0);
+  const [activeSpot, setActiveSpot] = useState<string | null>(null);
 
   const handleTelemetry = useCallback((nx: number, ny: number) => {
     setCoords({ x: nx.toFixed(2), y: ny.toFixed(2) });
   }, []);
+
+  const toggleXray = useCallback(() => {
+    setXrayMode((prev) => !prev);
+    setPulseTrigger((n) => n + 1);
+  }, []);
+
+  const selectedHotspot = RELIC_HOTSPOTS.find((s) => s.id === activeSpot);
 
   const openTerminal = () => {
     window.dispatchEvent(new CustomEvent("td:open-terminal"));
@@ -228,38 +270,104 @@ export function HomeClient() {
               </div>
             </div>
 
-            {/* Right WebGL Telemetry Instrument */}
-            <div className="relative min-h-[360px] overflow-hidden bg-[var(--bg)] lg:col-span-5 lg:min-h-full">
-              <HeroCanvas onTelemetry={handleTelemetry} />
+            {/* Right Interactive Oxidized-Silver Mask Relic (X-Ray Lens + Hotspots) */}
+            <div className="relative min-h-[460px] overflow-hidden bg-[var(--bg)] lg:col-span-5 lg:min-h-full">
+              <HeroCanvas
+                xrayMode={xrayMode}
+                pulseTrigger={pulseTrigger}
+                onTelemetry={handleTelemetry}
+                onCanvasClick={() => setXrayMode((prev) => !prev)}
+              />
 
-              {/* Corner Crop Marks & Editorial Artifact Callouts */}
+              {/* Interactive Hotspots (Reality. By Design. callout pins) */}
+              {RELIC_HOTSPOTS.map((spot) => {
+                const isSelected = activeSpot === spot.id;
+                return (
+                  <button
+                    key={spot.id}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveSpot(isSelected ? null : spot.id);
+                    }}
+                    aria-expanded={isSelected}
+                    aria-label={`Inspect ${spot.label}`}
+                    className={`group absolute z-20 -translate-x-1/2 -translate-y-1/2 ${spot.posClass}`}
+                  >
+                    <span
+                      className={`flex h-7 w-7 items-center justify-center border font-mono text-[10px] transition-all duration-200 ${
+                        isSelected
+                          ? "scale-110 border-[var(--ink)] bg-[var(--ink)] text-[#020203]"
+                          : "border-[var(--line-strong)] bg-[#020203]/80 text-[var(--accent)] backdrop-blur-sm hover:scale-110 hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                      }`}
+                    >
+                      {spot.id}
+                    </span>
+                  </button>
+                );
+              })}
+
+              {/* Floating Hotspot Inspection Card */}
+              {selectedHotspot && (
+                <div className="absolute inset-x-5 bottom-16 z-30 border border-[var(--line-strong)] bg-[#020203]/92 p-4 font-mono backdrop-blur-md">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--accent)]">
+                        NODE.{selectedHotspot.id} // {selectedHotspot.label}
+                      </p>
+                      <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+                        {selectedHotspot.spec}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSpot(null)}
+                      aria-label="Close hotspot details"
+                      className="border border-[var(--line)] p-1 text-[var(--ink-muted)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                  <p className="mt-2.5 font-sans text-xs leading-relaxed text-[var(--ink)]/90">
+                    {selectedHotspot.detail}
+                  </p>
+                  <Link
+                    href={selectedHotspot.href}
+                    className="mt-3 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] hover:text-[var(--ink)]"
+                  >
+                    <span>{selectedHotspot.cta}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              )}
+
+              {/* Top & Bottom HUD Controls */}
               <div className="pointer-events-none relative z-10 flex h-full flex-col justify-between p-5 font-mono text-[10px] uppercase tracking-[0.18em]">
                 <div className="flex items-start justify-between text-[var(--ink-muted)]">
                   <span className="border border-[var(--line)] bg-[var(--bg)]/80 px-2.5 py-1 backdrop-blur-sm">
-                    + ARTIFACT.01 // LIQUID CHROME
+                    + RELIC.01 // {xrayMode ? "X-RAY" : "OXIDIZED SILVER"}
                   </span>
                   <span className="border border-[var(--line)] bg-[var(--bg)]/80 px-2.5 py-1 text-[var(--ink)] backdrop-blur-sm">
                     X:{coords.x} · Y:{coords.y}
                   </span>
                 </div>
 
-                {/* Mid-frame callout pin inspired by "Reality. By Design." */}
-                <div className="hidden items-center justify-end pr-2 sm:flex">
-                  <div className="flex items-center gap-2">
-                    <span className="h-px w-10 bg-[var(--line-strong)]" />
-                    <span className="border border-[var(--line-strong)] bg-[var(--bg)]/85 px-2.5 py-1 text-[9px] text-[var(--accent)] backdrop-blur-sm">
-                      OXIDIZED SILVER · LIVE 3D
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-end justify-between text-[var(--ink-muted)]">
+                <div className="flex items-end justify-between gap-2 text-[var(--ink-muted)]">
                   <span className="border border-[var(--line)] bg-[var(--bg)]/80 px-2.5 py-1 backdrop-blur-sm">
-                    THREE.JS // CUSTOM GLSL SHADER
+                    HOVER LENS · CLICK TO SCAN
                   </span>
-                  <span className="border border-[var(--line-strong)] bg-[var(--bg)]/80 px-2.5 py-1 text-[var(--accent)] backdrop-blur-sm">
-                    60HZ
-                  </span>
+                  <button
+                    type="button"
+                    onClick={toggleXray}
+                    className={`pointer-events-auto btn-tactile inline-flex items-center gap-1.5 border px-2.5 py-1 backdrop-blur-sm ${
+                      xrayMode
+                        ? "border-[var(--ink)] bg-[var(--ink)] text-[#020203]"
+                        : "border-[var(--line-strong)] bg-[var(--bg)]/85 text-[var(--accent)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                    }`}
+                  >
+                    <Scan className="h-3 w-3" aria-hidden="true" />
+                    <span>{xrayMode ? "SURFACE" : "X-RAY"}</span>
+                  </button>
                 </div>
               </div>
             </div>
