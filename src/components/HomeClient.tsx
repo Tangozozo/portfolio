@@ -16,7 +16,11 @@ import {
   Terminal,
   Zap,
 } from "lucide-react";
-import { HeroCanvas, type ParticleTelemetry } from "@/components/HeroCanvas";
+import {
+  HeroCanvas,
+  type HeroMode,
+  type ParticleTelemetry,
+} from "@/components/HeroCanvas";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
 import { SpecTicketPrinter } from "@/components/SpecTicketPrinter";
 import { CAPABILITIES, INTERESTS, JOURNEY, PROFILE } from "@/data/profile";
@@ -25,10 +29,11 @@ import { playImpulse, playMetalClick } from "@/lib/sound";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const MORPH_PRESETS = [
-  { id: 0 as const, label: "01 CHROME" },
-  { id: 1 as const, label: "02 THORNS" },
-  { id: 2 as const, label: "03 X-RAY" },
+const MORPH_PRESETS: Array<{ id: HeroMode; label: string }> = [
+  { id: 0, label: "01 CHROME" },
+  { id: 1, label: "02 THORNS" },
+  { id: 2, label: "03 X-RAY" },
+  { id: 3, label: "04 CLOTH" },
 ];
 
 const LAB_SLOTS = [
@@ -57,11 +62,12 @@ const LAB_SLOTS = [
 
 export function HomeClient() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [activeShape, setActiveShape] = useState<0 | 1 | 2>(0);
+  const [activeShape, setActiveShape] = useState<HeroMode>(0);
   const [telemetry, setTelemetry] = useState<ParticleTelemetry>({
     fps: 60,
     frameMs: "16.6",
     particles: 15552,
+    modeLabel: "GPU.MORPH",
   });
   const [shockTrigger, setShockTrigger] = useState(0);
 
@@ -69,7 +75,7 @@ export function HomeClient() {
     setTelemetry(data);
   }, []);
 
-  const selectShape = useCallback((shape: 0 | 1 | 2) => {
+  const selectShape = useCallback((shape: HeroMode) => {
     setActiveShape(shape);
     playImpulse();
   }, []);
@@ -265,7 +271,8 @@ export function HomeClient() {
               <div className="pointer-events-none relative z-10 flex h-full flex-col justify-between p-5 font-mono text-[10px] uppercase tracking-[0.15em]">
                 <div className="flex flex-wrap items-start justify-between gap-2 text-[var(--ink-muted)]">
                   <span className="border border-[var(--line)] bg-[var(--bg)]/85 px-2.5 py-1 backdrop-blur-sm">
-                    + GPU.MORPH // {telemetry.particles.toLocaleString()} PTS · 1 DRAW
+                    + {telemetry.modeLabel} // {telemetry.particles.toLocaleString()}{" "}
+                    {activeShape === 3 ? "VTX" : "PTS"} · 1 DRAW
                   </span>
                   <span className="border border-[var(--line-strong)] bg-[var(--bg)]/85 px-2.5 py-1 text-[var(--ink)] backdrop-blur-sm">
                     <span className="mr-1.5 inline-block h-1.5 w-1.5 bg-[var(--blood)] align-middle" />

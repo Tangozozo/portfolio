@@ -126,7 +126,7 @@ export function Navbar() {
             type="button"
             onClick={toggleSfx}
             aria-pressed={sfx}
-            title="Toggle procedural Web Audio SFX (0 KB assets)"
+            title="Toggle live generative dark-ambient synth & SFX (0 KB assets)"
             className={`btn-tactile inline-flex items-center gap-1.5 border px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] ${
               sfx
                 ? "border-[var(--accent)] bg-[var(--accent-dim)] text-[var(--ink)]"
@@ -138,7 +138,7 @@ export function Navbar() {
             ) : (
               <VolumeX className="h-3 w-3" aria-hidden="true" />
             )}
-            <span>SFX</span>
+            <span>AUDIO</span>
           </button>
 
           <button
