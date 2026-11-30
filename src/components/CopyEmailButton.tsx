@@ -26,17 +26,17 @@ export function CopyEmailButton({ variant = "primary" }: CopyEmailButtonProps) {
       <button
         type="button"
         onClick={handleCopy}
-        className="btn-tactile inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-3 text-sm font-medium text-[var(--ink)] hover:border-[var(--ink)]"
+        className="btn-tactile inline-flex items-center gap-2 border border-[var(--line-strong)] bg-[var(--surface)] px-4 py-2.5 font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink)] hover:border-[var(--ink)]"
       >
         {copied ? (
           <>
-            <Check className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-            <span>Email copied</span>
+            <Check className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+            <span>COPIED</span>
           </>
         ) : (
           <>
-            <Copy className="h-4 w-4 text-[var(--ink-muted)]" aria-hidden="true" />
-            <span>Copy email</span>
+            <Copy className="h-3.5 w-3.5 text-[var(--ink-muted)]" aria-hidden="true" />
+            <span>COPY EMAIL</span>
           </>
         )}
       </button>
@@ -47,13 +47,13 @@ export function CopyEmailButton({ variant = "primary" }: CopyEmailButtonProps) {
     <button
       type="button"
       onClick={handleCopy}
-      className="btn-tactile inline-flex items-center gap-3 rounded-full bg-[var(--accent)] px-7 py-4 text-sm font-semibold text-[#070709] hover:bg-[#ff6448]"
+      className="btn-tactile inline-flex items-center gap-3 bg-[var(--accent)] px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#030304] hover:bg-[#ff493c]"
       aria-live="polite"
     >
       {copied ? (
         <>
           <Check className="h-4 w-4" aria-hidden="true" />
-          <span>Copied — {PROFILE.email}</span>
+          <span>COPIED — {PROFILE.email}</span>
         </>
       ) : (
         <>

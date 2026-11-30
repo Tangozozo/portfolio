@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #070709;
-  --surface: #101014;
-  --surface-2: #17171d;
-  --ink: #f4f2ed;
-  --ink-muted: #9a98a0;
-  --accent: #ff4d2e;
-  --accent-soft: rgba(255, 77, 46, 0.14);
-  --border: rgba(244, 242, 237, 0.1);
-  --border-strong: rgba(244, 242, 237, 0.22);
+  --bg: #030304;
+  --surface: #08080b;
+  --surface-2: #101015;
+  --ink: #ecece8;
+  --ink-muted: #84848e;
+  --accent: #ff2e1f;
+  --accent-dim: rgba(255, 46, 31, 0.14);
+  --line: rgba(236, 236, 232, 0.11);
+  --line-strong: rgba(236, 236, 232, 0.24);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
@@ -44,23 +44,21 @@ body {
 
 ::selection {
   background-color: var(--accent);
-  color: #070709;
+  color: #030304;
 }
 
-/* Visible keyboard focus ring across all interactive elements */
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline: 1.5px solid var(--accent);
+  outline-offset: 2px;
 }
 
-/* Crisp Emil-style tactile button press */
+/* Tactile industrial press feedback (Emil Kowalski curve) */
 .btn-tactile {
   transition:
-    transform 180ms var(--ease-out),
-    background-color 220ms var(--ease-out),
-    border-color 220ms var(--ease-out),
-    color 220ms var(--ease-out);
+    transform 160ms var(--ease-out),
+    background-color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    color 200ms var(--ease-out);
 }
 
 .btn-tactile:hover {
@@ -68,10 +66,10 @@ body {
 }
 
 .btn-tactile:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
-/* Editorial underline draw on hover */
+/* Crisp underline draw */
 .link-underline {
   position: relative;
 }
@@ -86,7 +84,7 @@ body {
   background-color: currentColor;
   transform: scaleX(0);
   transform-origin: right center;
-  transition: transform 280ms var(--ease-out);
+  transition: transform 260ms var(--ease-out);
 }
 
 .link-underline:hover::after,
@@ -95,12 +93,38 @@ body {
   transform-origin: left center;
 }
 
-/* Subtle architectural grid hairlines */
-.bg-grid-subtle {
+/* Architectural marking-sheet hairline grid */
+.sheet-grid {
   background-image:
-    linear-gradient(to right, rgba(244, 242, 237, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(244, 242, 237, 0.035) 1px, transparent 1px);
-  background-size: 72px 72px;
+    linear-gradient(to right, rgba(236, 236, 232, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(236, 236, 232, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Red ink stamp aesthetic */
+.stamp-red {
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background-color: rgba(255, 46, 31, 0.06);
+  letter-spacing: 0.14em;
+}
+
+/* Thermal slip print-out animation for TD-Press */
+@keyframes slip-eject {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.animate-slip-eject {
+  animation: slip-eject 520ms var(--ease-out) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

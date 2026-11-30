@@ -4,6 +4,7 @@ import "./globals.css";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { TerminalDrawer } from "@/components/TerminalDrawer";
 import { PROFILE } from "@/data/profile";
 
 const syne = Syne({
@@ -55,7 +56,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070709",
+  themeColor: "#030304",
   colorScheme: "dark",
 };
 
@@ -80,6 +81,7 @@ export default function RootLayout({
           <Navbar />
           <main id="main-content">{children}</main>
           <Footer />
+          <TerminalDrawer />
         </SmoothScrollProvider>
       </body>
     </html>
