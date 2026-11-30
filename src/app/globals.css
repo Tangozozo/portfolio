@@ -8,6 +8,8 @@
   --ink-muted: #8a8884;
   --accent: #c9bda8;
   --accent-dim: rgba(201, 189, 168, 0.1);
+  --blood: #9e141f;
+  --blood-dim: rgba(158, 20, 31, 0.14);
   --chrome: #d4d6dc;
   --line: rgba(236, 234, 228, 0.11);
   --line-strong: rgba(236, 234, 228, 0.28);
@@ -44,8 +46,8 @@ body {
 }
 
 ::selection {
-  background-color: var(--ink);
-  color: #020203;
+  background-color: var(--blood);
+  color: var(--ink);
 }
 
 :focus-visible {
@@ -106,6 +108,14 @@ body {
   color: var(--accent);
   background-color: rgba(201, 189, 168, 0.06);
   letter-spacing: 0.2em;
+}
+
+/* Deep dried-crimson archive ink stamp */
+.stamp-blood {
+  border: 1px solid var(--blood);
+  color: #c8333f;
+  background-color: var(--blood-dim);
+  letter-spacing: 0.18em;
 }
 
 /* Thermal slip print-out animation for TD-Press */

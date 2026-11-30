@@ -106,16 +106,17 @@ const MASK_FRAG = /* glsl */ `
     float localReveal = mix(lensMask, 1.0 - lensMask * 0.85, uXrayMix);
     vec3 color = mix(surfaceColor, xrayColor, clamp(localReveal, 0.0, 1.0));
 
-    // Expanding circular scan pulse on click
+    // Expanding circular scan pulse on click (deep dried-crimson & silver edge)
+    vec3 bloodTone = vec3(0.68, 0.08, 0.13);
     if (uPulse > 0.001 && uPulse < 1.55) {
       float pDist = length((vUv - uPulseOrigin) * aspect);
       float ring = smoothstep(0.055, 0.0, abs(pDist - uPulse));
       float fade = 1.0 - smoothstep(0.8, 1.5, uPulse);
-      color += mix(boneTone, silverTone, 0.5) * ring * fade * (0.55 + edge * 1.1);
+      color += mix(bloodTone, silverTone, 0.32) * ring * fade * (0.75 + edge * 1.2);
     }
 
-    // Precision optical lens ring & micro-crosshair
-    color += boneTone * lensRing * 0.42;
+    // Precision optical lens ring with subtle crimson glint
+    color += mix(boneTone, bloodTone, 0.42) * lensRing * 0.48;
 
     // Subtle filmic grain
     float grain = fract(sin(dot(gl_FragCoord.xy + uTime * 0.1, vec2(12.9898, 78.233))) * 43758.5453);

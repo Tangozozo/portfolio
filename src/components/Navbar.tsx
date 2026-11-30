@@ -49,7 +49,7 @@ export function Navbar() {
             className="group flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink)]"
           >
             <span
-              className="inline-block h-2 w-2 bg-[var(--accent)] transition-transform duration-200 group-hover:scale-125"
+              className="inline-block h-2 w-2 bg-[var(--blood)] transition-transform duration-200 group-hover:scale-125"
               aria-hidden="true"
             />
             <span className="font-semibold">TD—26</span>

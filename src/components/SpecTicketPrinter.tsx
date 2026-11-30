@@ -162,7 +162,7 @@ export function SpecTicketPrinter() {
                   {slip.visitor}
                 </p>
               </div>
-              <span className="stamp-silver px-2 py-0.5 text-[10px] font-semibold">
+              <span className="stamp-blood px-2 py-0.5 text-[10px] font-semibold">
                 {slip.code}
               </span>
             </div>

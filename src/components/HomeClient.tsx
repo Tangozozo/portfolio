@@ -270,7 +270,7 @@ export function HomeClient() {
           className="pointer-events-none relative z-10 mx-auto flex w-full max-w-[1440px] items-center justify-between px-6 pt-8 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--ink-muted)] sm:px-10 lg:px-14"
         >
           <span className="inline-flex items-center gap-2.5 text-[var(--accent)]">
-            <span className="h-1.5 w-1.5 bg-[var(--accent)]" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 bg-[var(--blood)]" aria-hidden="true" />
             OPEN TO ROLES · APPRENTICESHIP · TRAINING
           </span>
 
@@ -311,7 +311,7 @@ export function HomeClient() {
             <span className="italic font-normal text-[var(--accent)]">
               DELALANDRE
             </span>
-            <span className="text-[var(--ink-muted)]">.</span>
+            <span className="text-[var(--blood)]">.</span>
           </h1>
 
           <div
@@ -366,7 +366,7 @@ export function HomeClient() {
                 <span className="italic font-normal text-[var(--accent)]">
                   endure
                 </span>
-                .
+                <span className="text-[var(--blood)]">.</span>
               </h2>
             </div>
             <p className="max-w-sm font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-[var(--ink-muted)] md:text-right">
@@ -764,7 +764,7 @@ export function HomeClient() {
                 <span className="italic font-normal text-[var(--accent)]">
                   ship
                 </span>
-                .
+                <span className="text-[var(--blood)]">.</span>
               </h2>
               <p className="mt-6 max-w-md text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
                 Hiring a driven junior developer, apprentice, or trainee in
