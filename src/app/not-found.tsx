@@ -4,10 +4,10 @@ import { ArrowLeft } from "lucide-react";
 export default function NotFound() {
   return (
     <div className="flex min-h-[82vh] flex-col items-center justify-center px-6 text-center">
-      <p className="stamp-red px-3 py-1 font-mono text-xs uppercase">
+      <p className="stamp-silver px-3 py-1 font-mono text-xs uppercase">
         ERR // 404
       </p>
-      <h1 className="mt-5 font-display text-4xl font-extrabold uppercase text-[var(--ink)] md:text-6xl">
+      <h1 className="mt-5 font-display text-5xl font-medium italic tracking-tight text-[var(--ink)] md:text-7xl">
         Record not found.
       </h1>
       <p className="mt-3 max-w-md font-mono text-xs text-[var(--ink-muted)]">

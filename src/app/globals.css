@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #030304;
-  --surface: #08080b;
-  --surface-2: #101015;
-  --ink: #ecece8;
-  --ink-muted: #84848e;
-  --accent: #ff2e1f;
-  --accent-dim: rgba(255, 46, 31, 0.14);
-  --line: rgba(236, 236, 232, 0.11);
-  --line-strong: rgba(236, 236, 232, 0.24);
+  --bg: #020203;
+  --surface: #070709;
+  --surface-2: #101013;
+  --ink: #eceae4;
+  --ink-muted: #8a8884;
+  --accent: #c9bda8;
+  --accent-dim: rgba(201, 189, 168, 0.1);
+  --chrome: #d4d6dc;
+  --line: rgba(236, 234, 228, 0.11);
+  --line-strong: rgba(236, 234, 228, 0.28);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
@@ -21,7 +22,7 @@
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-accent: var(--accent);
-  --font-display: var(--font-syne), system-ui, sans-serif;
+  --font-display: var(--font-cormorant), Georgia, serif;
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
@@ -43,8 +44,8 @@ body {
 }
 
 ::selection {
-  background-color: var(--accent);
-  color: #030304;
+  background-color: var(--ink);
+  color: #020203;
 }
 
 :focus-visible {
@@ -52,13 +53,12 @@ body {
   outline-offset: 2px;
 }
 
-/* Tactile industrial press feedback (Emil Kowalski curve) */
 .btn-tactile {
   transition:
-    transform 160ms var(--ease-out),
-    background-color 200ms var(--ease-out),
-    border-color 200ms var(--ease-out),
-    color 200ms var(--ease-out);
+    transform 180ms var(--ease-out),
+    background-color 220ms var(--ease-out),
+    border-color 220ms var(--ease-out),
+    color 220ms var(--ease-out);
 }
 
 .btn-tactile:hover {
@@ -69,7 +69,6 @@ body {
   transform: scale(0.98);
 }
 
-/* Crisp underline draw */
 .link-underline {
   position: relative;
 }
@@ -84,7 +83,7 @@ body {
   background-color: currentColor;
   transform: scaleX(0);
   transform-origin: right center;
-  transition: transform 260ms var(--ease-out);
+  transition: transform 280ms var(--ease-out);
 }
 
 .link-underline:hover::after,
@@ -93,27 +92,27 @@ body {
   transform-origin: left center;
 }
 
-/* Architectural marking-sheet hairline grid */
+/* Fine engraved silver hairline grid */
 .sheet-grid {
   background-image:
-    linear-gradient(to right, rgba(236, 236, 232, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(236, 236, 232, 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(to right, rgba(236, 234, 228, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(236, 234, 228, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
-/* Red ink stamp aesthetic */
-.stamp-red {
-  border: 1px solid var(--accent);
+/* Oxidized silver / bone archive stamp */
+.stamp-silver {
+  border: 1px solid var(--line-strong);
   color: var(--accent);
-  background-color: rgba(255, 46, 31, 0.06);
-  letter-spacing: 0.14em;
+  background-color: rgba(201, 189, 168, 0.06);
+  letter-spacing: 0.2em;
 }
 
 /* Thermal slip print-out animation for TD-Press */
 @keyframes slip-eject {
   from {
     opacity: 0;
-    transform: translateY(-18px);
+    transform: translateY(-16px);
     clip-path: inset(0 0 100% 0);
   }
   to {

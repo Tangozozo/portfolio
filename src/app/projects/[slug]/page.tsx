@@ -58,7 +58,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
               {project.category} ·{" "}
               <span className="text-[var(--accent)]">{project.status}</span>
             </p>
-            <h1 className="mt-4 font-display text-4xl font-extrabold uppercase tracking-tight text-[var(--ink)] sm:text-6xl lg:text-7xl">
+            <h1 className="mt-4 font-display text-5xl font-medium uppercase tracking-tight text-[var(--ink)] sm:text-7xl lg:text-8xl">
               {project.title}
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg">
@@ -230,7 +230,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--ink-muted)]">
               NEXT DOSSIER // № {nextProject.index}
             </p>
-            <h3 className="mt-2 font-display text-2xl font-extrabold uppercase text-[var(--ink)] transition-colors group-hover:text-[var(--accent)] sm:text-4xl">
+            <h3 className="mt-2 font-display text-3xl font-medium uppercase text-[var(--ink)] transition-colors group-hover:text-[var(--accent)] sm:text-5xl">
               {nextProject.title}
             </h3>
           </div>

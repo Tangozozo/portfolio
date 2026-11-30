@@ -133,7 +133,7 @@ export function SpecTicketPrinter() {
           />
           <button
             type="submit"
-            className="btn-tactile inline-flex items-center justify-center gap-2 bg-[var(--accent)] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#030304] hover:bg-[#ff493c]"
+            className="btn-tactile inline-flex items-center justify-center gap-2 bg-[var(--ink)] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#020203] hover:bg-[var(--accent)]"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
             Print Slip
@@ -162,7 +162,7 @@ export function SpecTicketPrinter() {
                   {slip.visitor}
                 </p>
               </div>
-              <span className="stamp-red px-2 py-0.5 text-[10px] font-semibold">
+              <span className="stamp-silver px-2 py-0.5 text-[10px] font-semibold">
                 {slip.code}
               </span>
             </div>

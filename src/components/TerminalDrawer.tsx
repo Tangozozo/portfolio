@@ -239,7 +239,7 @@ export function TerminalDrawer() {
                   : line.kind === "accent"
                   ? "text-[var(--accent)]"
                   : line.kind === "error"
-                  ? "text-[#ff6b5e]"
+                  ? "text-[var(--ink)] underline decoration-[var(--accent)]"
                   : "whitespace-pre-wrap text-[var(--ink-muted)]"
               }
             >

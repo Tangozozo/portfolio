@@ -11,7 +11,7 @@ const VERTEX_SHADER = /* glsl */ `
   }
 `;
 
-// Ultra-dark black-box telemetry topographic field with laser-red contour scan
+// Liquid oxidized mercury & dark sterling-silver topographic sculpture on pure pitch black
 const FRAGMENT_SHADER = /* glsl */ `
   precision highp float;
 
@@ -60,75 +60,78 @@ const FRAGMENT_SHADER = /* glsl */ `
   }
 
   float heightField(vec2 p, float t, vec2 ptr, float ptrAmp) {
-    float n1 = snoise(p * 1.25 + vec2(t * 0.09, -t * 0.06));
-    float n2 = snoise(p * 2.5 - vec2(t * 0.07, t * 0.11) + n1 * 0.42);
-    float n3 = snoise(p * 4.8 + vec2(n2 * 0.3, -t * 0.04));
+    float n1 = snoise(p * 1.15 + vec2(t * 0.08, -t * 0.05));
+    float n2 = snoise(p * 2.4 - vec2(t * 0.06, t * 0.1) + n1 * 0.48);
+    float n3 = snoise(p * 5.0 + vec2(n2 * 0.35, -t * 0.04));
     float dist = length(p - ptr);
-    float ripple = exp(-dist * 2.8) * sin(dist * 12.0 - t * 2.6) * 0.22 * ptrAmp;
-    float mound = exp(-dist * 2.1) * 0.34 * ptrAmp;
-    return n1 * 0.54 + n2 * 0.3 + n3 * 0.12 + ripple + mound;
+    float ripple = exp(-dist * 2.6) * sin(dist * 11.0 - t * 2.2) * 0.24 * ptrAmp;
+    float swell = exp(-dist * 2.0) * 0.36 * ptrAmp;
+    return n1 * 0.55 + n2 * 0.32 + n3 * 0.13 + ripple + swell;
   }
 
   void main() {
     vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
-    vec2 p = (vUv - 0.5) * aspect * 1.7;
-    vec2 ptr = (uPointer - 0.5) * aspect * 1.7;
+    vec2 p = (vUv - 0.5) * aspect * 1.65;
+    vec2 ptr = (uPointer - 0.5) * aspect * 1.65;
 
     float t = uTime;
-    float eps = 0.007;
+    float eps = 0.0065;
 
     float h = heightField(p, t, ptr, uPointerStrength);
     float hx = heightField(p + vec2(eps, 0.0), t, ptr, uPointerStrength);
     float hy = heightField(p + vec2(0.0, eps), t, ptr, uPointerStrength);
 
-    vec3 normal = normalize(vec3((h - hx) * 7.2, (h - hy) * 7.2, 1.0));
+    vec3 normal = normalize(vec3((h - hx) * 7.8, (h - hy) * 7.8, 1.0));
 
-    // Precision machined contour lines
-    float contourFreq = 20.0;
-    float contour = abs(fract(h * contourFreq) - 0.5);
-    float ridge = smoothstep(0.038, 0.004, contour);
+    // Fine engraved metallic contour lines
+    float contour = abs(fract(h * 18.0) - 0.5);
+    float ridge = smoothstep(0.036, 0.004, contour);
 
-    // Subtle etched calibration grid inside the instrument viewport
-    vec2 gridUv = abs(fract(vUv * vec2(12.0, 8.0) - 0.5) - 0.5);
-    float gridLine = 1.0 - smoothstep(0.0, 0.012, min(gridUv.x, gridUv.y));
+    // Subtle etched archive grid
+    vec2 gridUv = abs(fract(vUv * vec2(10.0, 8.0) - 0.5) - 0.5);
+    float gridLine = 1.0 - smoothstep(0.0, 0.01, min(gridUv.x, gridUv.y));
 
     vec3 viewDir = vec3(0.0, 0.0, 1.0);
-    vec3 rimDir = normalize(vec3(ptr.x * 0.85 + 0.25, ptr.y * 0.85 - 0.2, 0.45));
-    float rimSpec = pow(max(dot(reflect(-rimDir, normal), viewDir), 0.0), 12.0);
-    float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 2.5);
+    vec3 keyDir = normalize(vec3(-0.45, 0.72, 0.52));
+    vec3 rimDir = normalize(vec3(ptr.x * 0.9 + 0.2, ptr.y * 0.9 - 0.2, 0.42));
 
-    vec3 voidBlack = vec3(0.012, 0.012, 0.016);
-    vec3 carbon = vec3(0.055, 0.055, 0.068);
-    vec3 chalk = vec3(0.925, 0.925, 0.910);
-    vec3 laserRed = vec3(1.0, 0.180, 0.122);
+    float keySpec = pow(max(dot(reflect(-keyDir, normal), viewDir), 0.0), 28.0);
+    float rimSpec = pow(max(dot(reflect(-rimDir, normal), viewDir), 0.0), 14.0);
+    float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 2.6);
+
+    vec3 pitchBlack = vec3(0.008, 0.008, 0.012);
+    vec3 oxidizedIron = vec3(0.065, 0.066, 0.074);
+    vec3 sterling = vec3(0.84, 0.85, 0.88);
+    vec3 tarnishedBone = vec3(0.788, 0.741, 0.659);
 
     float elevation = smoothstep(-0.75, 0.85, h);
-    vec3 color = mix(voidBlack, carbon, elevation * 0.9);
+    vec3 color = mix(pitchBlack, oxidizedIron, elevation * 0.95);
 
-    // Etched faint coordinate grid
-    color += chalk * gridLine * 0.032;
+    // Faint archive crosshair grid
+    color += sterling * gridLine * 0.025;
 
-    // Topographic contours lit by pointer proximity
-    float pointerGlow = exp(-length(p - ptr) * 1.9) * (0.4 + 0.6 * uPointerStrength);
-    vec3 ridgeColor = mix(chalk * 0.24, laserRed * 1.05, clamp(pointerGlow * 1.5 + fresnel * 0.3, 0.0, 1.0));
-    color += ridge * ridgeColor * (0.32 + 0.72 * pointerGlow);
+    // Liquid chrome contour ridges lit by pointer proximity
+    float pointerGlow = exp(-length(p - ptr) * 1.85) * (0.4 + 0.6 * uPointerStrength);
+    vec3 ridgeColor = mix(sterling * 0.22, tarnishedBone * 0.95, clamp(pointerGlow * 1.35, 0.0, 1.0));
+    color += ridge * ridgeColor * (0.3 + 0.65 * pointerGlow);
 
-    // Subtle pointer crosshair laser
-    float crossX = smoothstep(0.003, 0.0, abs(vUv.x - uPointer.x)) * 0.12 * uPointerStrength;
-    float crossY = smoothstep(0.003, 0.0, abs(vUv.y - uPointer.y)) * 0.12 * uPointerStrength;
-    color += laserRed * (crossX + crossY);
+    // Sharp silver-gelatin metallic specular highlights
+    color += sterling * keySpec * 0.42;
+    color += tarnishedBone * rimSpec * (0.32 + 0.42 * pointerGlow);
+    color += sterling * fresnel * 0.14;
 
-    // Specular rim
-    color += laserRed * rimSpec * (0.3 + 0.45 * pointerGlow);
-    color += laserRed * fresnel * 0.07;
+    // Subtle pointer reticle
+    float crossX = smoothstep(0.0025, 0.0, abs(vUv.x - uPointer.x)) * 0.09 * uPointerStrength;
+    float crossY = smoothstep(0.0025, 0.0, abs(vUv.y - uPointer.y)) * 0.09 * uPointerStrength;
+    color += tarnishedBone * (crossX + crossY);
 
-    // Edge vignette
-    float edgeDist = length((vUv - 0.5) * vec2(1.25, 1.25));
-    color = mix(voidBlack, color, smoothstep(1.15, 0.15, edgeDist));
+    // Deep chiaroscuro vignette
+    float edgeDist = length((vUv - 0.5) * vec2(1.22, 1.22));
+    color = mix(pitchBlack, color, smoothstep(1.12, 0.14, edgeDist));
 
-    // Fine anti-banding film grain
+    // Silver-gelatin photographic grain
     float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-    color += (grain - 0.5) * 0.014;
+    color += (grain - 0.5) * 0.018;
 
     gl_FragColor = vec4(color, 1.0);
   }
@@ -309,7 +312,7 @@ export function HeroCanvas({ onTelemetry }: HeroCanvasProps) {
     >
       <div
         className={`absolute inset-0 bg-cover bg-center transition-opacity duration-700 ${
-          webglReady ? "opacity-0" : "opacity-50"
+          webglReady ? "opacity-0" : "opacity-55"
         }`}
         style={{ backgroundImage: "url('/images/portfolio-v1.jpg')" }}
       />

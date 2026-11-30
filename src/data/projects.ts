@@ -44,13 +44,13 @@ export const PROJECTS: Project[] = [
     summary:
       "A fast, structured web encyclopedia pairing a Python data-preparation pipeline with a clean HTML, CSS, and vanilla JavaScript interface.",
     image: "/images/ghoul-dex.jpg",
-    imageAlt: "Dark crimson crystalline archive artwork representing Ghoul Dex",
+    imageAlt: "Monochrome oxidized silver relic artwork representing Ghoul Dex",
     stack: ["HTML", "JavaScript", "Python", "CSS"],
     languages: [
-      { name: "HTML", percent: 67.2, color: "#E34C26" },
-      { name: "JavaScript", percent: 17.4, color: "#F1E05A" },
-      { name: "Python", percent: 9.0, color: "#3572A5" },
-      { name: "CSS", percent: 6.4, color: "#7B5EA7" },
+      { name: "HTML", percent: 67.2, color: "#ECEAE4" },
+      { name: "JavaScript", percent: 17.4, color: "#C9BDA8" },
+      { name: "Python", percent: 9.0, color: "#8A8884" },
+      { name: "CSS", percent: 6.4, color: "#4E4D4B" },
     ],
     caseStudy: {
       overview:
@@ -82,7 +82,7 @@ export const PROJECTS: Project[] = [
     summary:
       "A low-latency live monitoring utility that watches newly published marketplace listings, filters noise in real time, and surfaces exact matches seconds after posting.",
     image: "/images/vinted-monitor.jpg",
-    imageAlt: "Precision obsidian optical prism with vermilion signal beam representing Vinted Live Monitor",
+    imageAlt: "Dark brushed chrome optical prisms and metallic mesh representing Vinted Live Monitor",
     stack: ["Python", "HTTP Polling", "Real-Time Filtering", "Automation"],
     caseStudy: {
       overview:
@@ -114,7 +114,7 @@ export const PROJECTS: Project[] = [
     summary:
       "This site: a performance-conscious creative engineering showcase pairing a pointer-reactive Three.js GLSL topographic shader with Lenis smooth scroll and GSAP ScrollTrigger.",
     image: "/images/portfolio-v1.jpg",
-    imageAlt: "Sculptural dark liquid obsidian topographic ridges with vermilion rim light",
+    imageAlt: "Sculptural liquid dark mercury and oxidized silver topographic wave",
     stack: ["Next.js", "TypeScript", "Three.js / GLSL", "GSAP", "Lenis", "Tailwind CSS"],
     caseStudy: {
       overview:

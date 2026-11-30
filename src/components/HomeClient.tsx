@@ -146,19 +146,21 @@ export function HomeClient() {
             <div className="flex flex-col justify-between border-b border-[var(--line)] p-6 sm:p-10 lg:col-span-7 lg:border-r lg:border-b-0 lg:p-12">
               <div>
                 <div data-hero-enter className="inline-flex items-center gap-3">
-                  <span className="stamp-red px-2.5 py-1 font-mono text-[10px] font-semibold uppercase">
-                    AVAILABLE · ROLES / APPRENTICESHIP / TRAINING
+                  <span className="stamp-silver px-3 py-1 font-mono text-[10px] font-medium uppercase">
+                    ARCHIVE // OPEN TO ROLES · APPRENTICESHIP · TRAINING
                   </span>
                 </div>
 
                 <h1
                   data-hero-enter
-                  className="mt-8 font-display text-[clamp(3rem,7.2vw,6.4rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.04em] text-[var(--ink)]"
+                  className="mt-8 font-display text-[clamp(3.6rem,8.4vw,7.4rem)] font-medium uppercase leading-[0.86] tracking-[-0.02em] text-[var(--ink)]"
                 >
                   TANGUY
                   <br />
-                  DELALANDRE
-                  <span className="text-[var(--accent)]">.</span>
+                  <span className="italic font-normal text-[var(--accent)]">
+                    DELALANDRE
+                  </span>
+                  <span className="text-[var(--ink-muted)]">.</span>
                 </h1>
 
                 <p
@@ -264,8 +266,8 @@ export function HomeClient() {
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
                 SEC.01 // SELECTED BUILDS
               </p>
-              <h2 className="mt-3 font-display text-4xl font-extrabold uppercase tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl">
-                Work Index
+              <h2 className="mt-3 font-display text-5xl font-medium uppercase tracking-tight text-[var(--ink)] sm:text-6xl lg:text-7xl">
+                Work <span className="italic font-normal text-[var(--accent)]">Archive</span>
               </h2>
             </div>
             <p className="font-mono text-xs leading-relaxed text-[var(--ink-muted)] md:col-span-5 md:text-right">
@@ -301,7 +303,7 @@ export function HomeClient() {
                       </span>
                     </div>
 
-                    <h3 className="mt-5 font-display text-3xl font-extrabold uppercase tracking-tight text-[var(--ink)] sm:text-4xl lg:text-5xl">
+                    <h3 className="mt-5 font-display text-4xl font-medium uppercase tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl">
                       <Link
                         href={`/projects/${project.slug}`}
                         className="transition-colors duration-200 group-hover:text-[var(--accent)]"
@@ -412,8 +414,8 @@ export function HomeClient() {
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
                 SEC.02 // R&amp;D SANDBOX
               </p>
-              <h2 className="mt-2 font-display text-3xl font-extrabold uppercase tracking-tight text-[var(--ink)] sm:text-4xl">
-                The Lab
+              <h2 className="mt-2 font-display text-4xl font-medium uppercase tracking-tight text-[var(--ink)] sm:text-5xl">
+                The <span className="italic font-normal text-[var(--accent)]">Lab</span>
               </h2>
             </div>
             <a
@@ -480,8 +482,9 @@ export function HomeClient() {
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
               SEC.03 // SPECIFICATION MATRIX
             </p>
-            <h2 className="mt-3 font-display text-4xl font-extrabold uppercase tracking-tight text-[var(--ink)] sm:text-5xl">
-              Capabilities &amp; Record
+            <h2 className="mt-3 font-display text-5xl font-medium uppercase tracking-tight text-[var(--ink)] sm:text-6xl">
+              Capabilities &amp;{" "}
+              <span className="italic font-normal text-[var(--accent)]">Record</span>
             </h2>
           </div>
 
@@ -572,8 +575,11 @@ export function HomeClient() {
                 <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
                   SEC.04 // OPERATOR PROFILE
                 </p>
-                <h2 className="mt-3 font-display text-3xl font-extrabold uppercase leading-[0.98] tracking-tight text-[var(--ink)] sm:text-5xl">
-                  Precision outside code, precision inside code.
+                <h2 className="mt-3 font-display text-4xl font-medium uppercase leading-[0.94] tracking-tight text-[var(--ink)] sm:text-6xl">
+                  Precision outside code,{" "}
+                  <span className="italic font-normal text-[var(--accent)]">
+                    precision inside code.
+                  </span>
                 </h2>
               </div>
 
@@ -659,9 +665,12 @@ export function HomeClient() {
                 <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
                   SEC.05 // DIRECT DISPATCH
                 </p>
-                <h2 className="mt-4 font-display text-[clamp(2.4rem,5.4vw,4.6rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.03em] text-[var(--ink)]">
-                  Ready to ship
-                  <span className="text-[var(--accent)]">.</span>
+                <h2 className="mt-4 font-display text-[clamp(3rem,6.4vw,5.6rem)] font-medium uppercase leading-[0.88] tracking-[-0.02em] text-[var(--ink)]">
+                  Ready to{" "}
+                  <span className="italic font-normal text-[var(--accent)]">
+                    ship
+                  </span>
+                  .
                 </h2>
                 <p className="mt-5 max-w-md text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
                   Hiring a driven junior developer, apprentice, or trainee in

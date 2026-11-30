@@ -47,7 +47,7 @@ export function CopyEmailButton({ variant = "primary" }: CopyEmailButtonProps) {
     <button
       type="button"
       onClick={handleCopy}
-      className="btn-tactile inline-flex items-center gap-3 bg-[var(--accent)] px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#030304] hover:bg-[#ff493c]"
+      className="btn-tactile inline-flex items-center gap-3 bg-[var(--ink)] px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#020203] hover:bg-[var(--accent)]"
       aria-live="polite"
     >
       {copied ? (
