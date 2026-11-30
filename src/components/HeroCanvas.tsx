@@ -314,7 +314,7 @@ export function HeroCanvas({ onTelemetry }: HeroCanvasProps) {
         className={`absolute inset-0 bg-cover bg-center transition-opacity duration-700 ${
           webglReady ? "opacity-0" : "opacity-55"
         }`}
-        style={{ backgroundImage: "url('/images/portfolio-v1.jpg')" }}
+        style={{ backgroundImage: "url('/images/portfolio-mono.jpg')" }}
       />
     </div>
   );

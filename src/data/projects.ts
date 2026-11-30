@@ -43,7 +43,7 @@ export const PROJECTS: Project[] = [
     category: "Web Application · Data Pipeline",
     summary:
       "A fast, structured web encyclopedia pairing a Python data-preparation pipeline with a clean HTML, CSS, and vanilla JavaScript interface.",
-    image: "/images/ghoul-dex.jpg",
+    image: "/images/ghoul-dex-mono.jpg",
     imageAlt: "Monochrome oxidized silver relic artwork representing Ghoul Dex",
     stack: ["HTML", "JavaScript", "Python", "CSS"],
     languages: [
@@ -81,7 +81,7 @@ export const PROJECTS: Project[] = [
     category: "Real-Time Tooling · Automation",
     summary:
       "A low-latency live monitoring utility that watches newly published marketplace listings, filters noise in real time, and surfaces exact matches seconds after posting.",
-    image: "/images/vinted-monitor.jpg",
+    image: "/images/vinted-monitor-mono.jpg",
     imageAlt: "Dark brushed chrome optical prisms and metallic mesh representing Vinted Live Monitor",
     stack: ["Python", "HTTP Polling", "Real-Time Filtering", "Automation"],
     caseStudy: {
@@ -113,7 +113,7 @@ export const PROJECTS: Project[] = [
     category: "Creative Engineering · WebGL",
     summary:
       "This site: a performance-conscious creative engineering showcase pairing a pointer-reactive Three.js GLSL topographic shader with Lenis smooth scroll and GSAP ScrollTrigger.",
-    image: "/images/portfolio-v1.jpg",
+    image: "/images/portfolio-mono.jpg",
     imageAlt: "Sculptural liquid dark mercury and oxidized silver topographic wave",
     stack: ["Next.js", "TypeScript", "Three.js / GLSL", "GSAP", "Lenis", "Tailwind CSS"],
     caseStudy: {
