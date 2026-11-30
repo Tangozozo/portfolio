@@ -2,8 +2,17 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Menu, Terminal, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Contrast,
+  Menu,
+  Terminal,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import { PROFILE } from "@/data/profile";
+import { playMetalClick, setSoundEnabled } from "@/lib/sound";
 
 const NAV_LINKS = [
   { index: "01", label: "WORK", href: "/#work" },
@@ -15,6 +24,8 @@ const NAV_LINKS = [
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [clock, setClock] = useState("00:00:00");
+  const [xerox, setXerox] = useState(false);
+  const [sfx, setSfx] = useState(false);
 
   useEffect(() => {
     const updateClock = () => {
@@ -34,8 +45,22 @@ export function Navbar() {
     return () => window.clearInterval(id);
   }, []);
 
+  const toggleXerox = () => {
+    const next = !xerox;
+    setXerox(next);
+    document.documentElement.classList.toggle("xerox-mode", next);
+    playMetalClick();
+  };
+
+  const toggleSfx = () => {
+    const next = !sfx;
+    setSfx(next);
+    setSoundEnabled(next);
+  };
+
   const openTerminal = () => {
     setOpen(false);
+    playMetalClick();
     window.dispatchEvent(new CustomEvent("td:open-terminal"));
   };
 
@@ -64,11 +89,12 @@ export function Navbar() {
         </div>
 
         {/* Center: Indexed Navigation */}
-        <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
           {NAV_LINKS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
+              onClick={() => playMetalClick()}
               className="link-underline inline-flex items-center gap-1.5 font-mono text-xs tracking-[0.12em] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]"
             >
               <span className="text-[10px] text-[var(--accent)]">
@@ -79,8 +105,42 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Right: CLI trigger + GitHub */}
-        <div className="hidden items-center gap-2.5 md:flex">
+        {/* Right: XEROX, SFX, CLI, GitHub */}
+        <div className="hidden items-center gap-2 md:flex">
+          <button
+            type="button"
+            onClick={toggleXerox}
+            aria-pressed={xerox}
+            title="Toggle 1-bit Xerox print filter"
+            className={`btn-tactile inline-flex items-center gap-1.5 border px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] ${
+              xerox
+                ? "border-[var(--ink)] bg-[var(--ink)] text-[#020203]"
+                : "border-[var(--line)] text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+            }`}
+          >
+            <Contrast className="h-3 w-3" aria-hidden="true" />
+            <span>XEROX</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleSfx}
+            aria-pressed={sfx}
+            title="Toggle procedural Web Audio SFX (0 KB assets)"
+            className={`btn-tactile inline-flex items-center gap-1.5 border px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] ${
+              sfx
+                ? "border-[var(--accent)] bg-[var(--accent-dim)] text-[var(--ink)]"
+                : "border-[var(--line)] text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+            }`}
+          >
+            {sfx ? (
+              <Volume2 className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
+            ) : (
+              <VolumeX className="h-3 w-3" aria-hidden="true" />
+            )}
+            <span>SFX</span>
+          </button>
+
           <button
             type="button"
             onClick={openTerminal}
@@ -106,7 +166,33 @@ export function Navbar() {
         </div>
 
         {/* Mobile triggers */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-1.5 md:hidden">
+          <button
+            type="button"
+            onClick={toggleXerox}
+            aria-label="Toggle Xerox mode"
+            aria-pressed={xerox}
+            className={`btn-tactile inline-flex h-9 w-9 items-center justify-center border ${
+              xerox
+                ? "border-[var(--ink)] bg-[var(--ink)] text-[#020203]"
+                : "border-[var(--line)] text-[var(--ink-muted)]"
+            }`}
+          >
+            <Contrast className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={toggleSfx}
+            aria-label="Toggle sound effects"
+            aria-pressed={sfx}
+            className={`btn-tactile inline-flex h-9 w-9 items-center justify-center border ${
+              sfx
+                ? "border-[var(--accent)] text-[var(--accent)]"
+                : "border-[var(--line)] text-[var(--ink-muted)]"
+            }`}
+          >
+            {sfx ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </button>
           <button
             type="button"
             onClick={openTerminal}

@@ -136,6 +136,23 @@ body {
   animation: slip-eject 520ms var(--ease-out) forwards;
 }
 
+/* Global Xerox / 1-bit high-contrast zine print mode (pure GPU CSS filter) */
+html.xerox-mode {
+  filter: grayscale(1) contrast(1.85) brightness(1.04);
+}
+
+html.xerox-mode::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.14;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.7) 0.6px, transparent 0.6px);
+  background-size: 3px 3px;
+  mix-blend-mode: overlay;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

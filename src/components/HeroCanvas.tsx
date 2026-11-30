@@ -2,6 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { playImpulse } from "@/lib/sound";
+
+const MORPH_SOURCES = [
+  "/images/hero-chrome-hardware.jpg",
+  "/images/ghoul-dex-thorns.jpg",
+  "/images/vinted-xray-lily.jpg",
+] as const;
 
 const PARTICLE_VERT = /* glsl */ `
   uniform float uTime;
@@ -9,48 +16,61 @@ const PARTICLE_VERT = /* glsl */ `
   uniform float uPointerActive;
   uniform float uShock;
   uniform float uPixelRatio;
+  uniform vec3 uWeights;
+  uniform float uMorphEnergy;
 
-  attribute float aLuma;
+  attribute vec3 aPos1;
+  attribute vec3 aPos2;
+  attribute float aLuma0;
+  attribute float aLuma1;
+  attribute float aLuma2;
   attribute float aSeed;
 
   varying float vLuma;
   varying float vEnergy;
 
   void main() {
-    vec3 pos = position;
+    // 100% GPU morph across 3 pre-sampled moodboard artworks in 1 single draw call
+    vec3 pos = position * uWeights.x + aPos1 * uWeights.y + aPos2 * uWeights.z;
+    float luma = aLuma0 * uWeights.x + aLuma1 * uWeights.y + aLuma2 * uWeights.z;
 
-    // Subtle organic breathing on Z axis
-    pos.z += sin(uTime * 1.4 + aSeed * 6.2831) * 0.018;
+    // 3D spiral dispersion during artwork morphing
+    float swirl = uMorphEnergy * (0.45 + aSeed * 0.65);
+    float angle = aSeed * 6.28318 + uTime * 1.6;
+    pos.x += cos(angle) * swirl * 0.24;
+    pos.y += sin(angle) * swirl * 0.24;
+    pos.z += sin(aSeed * 12.566 + uTime) * swirl * 0.72;
 
-    // Pointer repulsion in normalized plane coordinates
+    // Subtle breathing on Z axis
+    pos.z += sin(uTime * 1.3 + aSeed * 6.2831) * 0.016;
+
+    // Pointer repulsion + swirl + 3D Z-lift
     vec2 toPoint = pos.xy - uPointer;
     float dist = length(toPoint);
-    float radius = 0.42;
+    float radius = 0.44;
     float influence = smoothstep(radius, 0.0, dist) * uPointerActive;
 
-    vec2 dir = dist > 0.0001 ? toPoint / dist : vec2(cos(aSeed * 6.28), sin(aSeed * 6.28));
-
-    // Tangential swirl + radial push + 3D Z-lift
+    vec2 dir = dist > 0.0001 ? toPoint / dist : vec2(cos(angle), sin(angle));
     vec2 tangent = vec2(-dir.y, dir.x);
     float push = influence * influence * 0.34;
-    pos.xy += dir * push + tangent * influence * 0.14 * sin(aSeed * 12.0 + uTime * 2.0);
-    pos.z += influence * (0.48 + aLuma * 0.35);
+    pos.xy += dir * push + tangent * influence * 0.14 * sin(aSeed * 10.0 + uTime * 2.0);
+    pos.z += influence * (0.46 + luma * 0.35);
 
-    // Click shockwave impulse: explosive 3D radial burst that reforms cleanly
+    // Click shockwave impulse
     float shockWave = sin(uShock * 3.14159);
-    float shockAngle = aSeed * 6.28318;
-    vec3 burstDir = normalize(vec3(cos(shockAngle), sin(shockAngle), (aSeed - 0.5) * 1.8));
-    pos += burstDir * shockWave * (0.55 + aLuma * 0.45);
+    vec3 burstDir = normalize(vec3(cos(angle), sin(angle), (aSeed - 0.5) * 1.8));
+    pos += burstDir * shockWave * (0.55 + luma * 0.42);
 
-    vLuma = aLuma;
-    vEnergy = clamp(influence * 1.35 + shockWave * 1.15, 0.0, 1.0);
+    vLuma = luma;
+    vEnergy = clamp(influence * 1.3 + shockWave * 1.15 + uMorphEnergy * 0.9, 0.0, 1.0);
 
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPosition;
 
-    // Crisp DPR-aware point size scaled by image luminance + displacement energy
-    float baseSize = mix(1.35, 3.6, aLuma) + vEnergy * 1.4;
-    gl_PointSize = baseSize * uPixelRatio * (2.6 / max(-mvPosition.z, 0.8));
+    // Cull near-black void pixels cleanly by scaling them to 0
+    float visibility = smoothstep(0.035, 0.12, luma);
+    float baseSize = mix(1.25, 3.6, luma) + vEnergy * 1.35;
+    gl_PointSize = visibility * baseSize * uPixelRatio * (2.6 / max(-mvPosition.z, 0.8));
   }
 `;
 
@@ -61,13 +81,14 @@ const PARTICLE_FRAG = /* glsl */ `
   varying float vEnergy;
 
   void main() {
-    // Soft circular particle sprite with crisp core
+    if (vLuma < 0.035) discard;
+
     vec2 c = gl_PointCoord - 0.5;
     float r = length(c);
     if (r > 0.5) discard;
     float alpha = smoothstep(0.5, 0.14, r);
 
-    vec3 darkSilver = vec3(0.28, 0.28, 0.30);
+    vec3 darkSilver = vec3(0.26, 0.26, 0.29);
     vec3 sterling = vec3(0.93, 0.925, 0.90);
     vec3 bone = vec3(0.80, 0.75, 0.66);
     vec3 driedBlood = vec3(0.72, 0.10, 0.15);
@@ -75,30 +96,101 @@ const PARTICLE_FRAG = /* glsl */ `
     vec3 baseColor = mix(darkSilver, sterling, smoothstep(0.08, 0.85, vLuma));
     baseColor = mix(baseColor, bone, 0.22);
 
-    // Displaced high-energy particles catch a subtle dried-crimson & silver glint
-    vec3 color = mix(baseColor, mix(sterling, driedBlood, 0.58), vEnergy * 0.78);
+    // High-energy displaced / morphing particles catch a dried-crimson & silver glint
+    vec3 color = mix(baseColor, mix(sterling, driedBlood, 0.55), vEnergy * 0.78);
 
-    float finalAlpha = alpha * (0.35 + vLuma * 0.65 + vEnergy * 0.25);
+    float finalAlpha = alpha * (0.3 + vLuma * 0.7 + vEnergy * 0.25);
     gl_FragColor = vec4(color, clamp(finalAlpha, 0.0, 1.0));
   }
 `;
 
 export interface ParticleTelemetry {
   fps: number;
+  frameMs: string;
   particles: number;
-  x: string;
-  y: string;
 }
 
 interface HeroCanvasProps {
+  activeShape: 0 | 1 | 2;
   shockTrigger: number;
   onTelemetry?: (data: ParticleTelemetry) => void;
 }
 
-export function HeroCanvas({ shockTrigger, onTelemetry }: HeroCanvasProps) {
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new window.Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+function sampleImageToBuffers(
+  img: HTMLImageElement,
+  cols: number,
+  rows: number,
+  planeW: number
+): { positions: Float32Array; lumas: Float32Array } {
+  const offscreen = document.createElement("canvas");
+  offscreen.width = cols;
+  offscreen.height = rows;
+  const ctx = offscreen.getContext("2d", { willReadFrequently: true });
+
+  const total = cols * rows;
+  const positions = new Float32Array(total * 3);
+  const lumas = new Float32Array(total);
+  if (!ctx) return { positions, lumas };
+
+  const targetAspect = cols / rows;
+  const imgAspect = img.naturalWidth / Math.max(img.naturalHeight, 1);
+  let sx = 0,
+    sy = 0,
+    sw = img.naturalWidth,
+    sh = img.naturalHeight;
+
+  if (imgAspect > targetAspect) {
+    sw = img.naturalHeight * targetAspect;
+    sx = (img.naturalWidth - sw) * 0.5;
+  } else {
+    sh = img.naturalWidth / targetAspect;
+    sy = (img.naturalHeight - sh) * 0.5;
+  }
+
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
+  const pixels = ctx.getImageData(0, 0, cols, rows).data;
+
+  const planeH = planeW / targetAspect;
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const idx = y * cols + x;
+      const p = idx * 4;
+      const lum =
+        (pixels[p] * 0.299 + pixels[p + 1] * 0.587 + pixels[p + 2] * 0.114) /
+        255;
+
+      positions[idx * 3] = (x / (cols - 1) - 0.5) * planeW;
+      positions[idx * 3 + 1] = -(y / (rows - 1) - 0.5) * planeH;
+      positions[idx * 3 + 2] = (lum - 0.5) * 0.2;
+      lumas[idx] = lum;
+    }
+  }
+
+  return { positions, lumas };
+}
+
+export function HeroCanvas({
+  activeShape,
+  shockTrigger,
+  onTelemetry,
+}: HeroCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const telemetryRef = useRef(onTelemetry);
   telemetryRef.current = onTelemetry;
+
+  const targetShapeRef = useRef<0 | 1 | 2>(activeShape);
+  targetShapeRef.current = activeShape;
+
   const triggerShockRef = useRef(false);
   const [webglReady, setWebglReady] = useState(false);
 
@@ -145,12 +237,17 @@ export function HeroCanvas({ shockTrigger, onTelemetry }: HeroCanvasProps) {
     );
     camera.position.set(0, 0, 2.75);
 
+    const weights = new THREE.Vector3(1, 0, 0);
+    const targetWeights = new THREE.Vector3(1, 0, 0);
+
     const uniforms = {
       uTime: { value: 0 },
       uPointer: { value: new THREE.Vector2(0, 0) },
       uPointerActive: { value: 0 },
       uShock: { value: 0 },
       uPixelRatio: { value: dpr },
+      uWeights: { value: weights },
+      uMorphEnergy: { value: 0 },
     };
 
     let points: THREE.Points | null = null;
@@ -159,94 +256,59 @@ export function HeroCanvas({ shockTrigger, onTelemetry }: HeroCanvasProps) {
     let particleCount = 0;
     let disposed = false;
 
-    // Sample the validated Chrome Hardware / Safety Pins image ONCE into a single GPU BufferGeometry
-    const img = new window.Image();
-    img.crossOrigin = "anonymous";
-    img.src = "/images/hero-chrome-hardware.jpg";
-    img.onload = () => {
-      if (disposed) return;
+    const cols = 144;
+    const rows = 108;
+    const total = cols * rows;
 
-      const cols = 148;
-      const rows = 112;
-      const offscreen = document.createElement("canvas");
-      offscreen.width = cols;
-      offscreen.height = rows;
-      const ctx = offscreen.getContext("2d", { willReadFrequently: true });
-      if (!ctx) return;
+    Promise.all(MORPH_SOURCES.map(loadImage))
+      .then((images) => {
+        if (disposed) return;
 
-      // Center-crop image into offscreen sampler
-      const imgAspect = img.naturalWidth / Math.max(img.naturalHeight, 1);
-      const targetAspect = cols / rows;
-      let sx = 0,
-        sy = 0,
-        sw = img.naturalWidth,
-        sh = img.naturalHeight;
-      if (imgAspect > targetAspect) {
-        sw = img.naturalHeight * targetAspect;
-        sx = (img.naturalWidth - sw) * 0.5;
-      } else {
-        sh = img.naturalWidth / targetAspect;
-        sy = (img.naturalHeight - sh) * 0.5;
-      }
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
-      const pixels = ctx.getImageData(0, 0, cols, rows).data;
+        const b0 = sampleImageToBuffers(images[0], cols, rows, 2.55);
+        const b1 = sampleImageToBuffers(images[1], cols, rows, 2.55);
+        const b2 = sampleImageToBuffers(images[2], cols, rows, 2.55);
 
-      const posList: number[] = [];
-      const lumaList: number[] = [];
-      const seedList: number[] = [];
-
-      const planeW = 2.55;
-      const planeH = planeW / targetAspect;
-
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          const i = (y * cols + x) * 4;
-          const lum =
-            (pixels[i] * 0.299 + pixels[i + 1] * 0.587 + pixels[i + 2] * 0.114) /
-            255;
-
-          // Keep visible silver/leather structure, skip pure pitch-black void for max GPU efficiency
-          if (lum < 0.045) continue;
-
-          const px = (x / (cols - 1) - 0.5) * planeW;
-          const py = -(y / (rows - 1) - 0.5) * planeH;
-          const pz = (lum - 0.5) * 0.18;
-
-          posList.push(px, py, pz);
-          lumaList.push(lum);
-          seedList.push(Math.random());
+        const seeds = new Float32Array(total);
+        for (let i = 0; i < total; i++) {
+          seeds[i] = Math.random();
         }
-      }
 
-      particleCount = lumaList.length;
+        particleCount = total;
 
-      geometry = new THREE.BufferGeometry();
-      geometry.setAttribute(
-        "position",
-        new THREE.Float32BufferAttribute(posList, 3)
-      );
-      geometry.setAttribute(
-        "aLuma",
-        new THREE.Float32BufferAttribute(lumaList, 1)
-      );
-      geometry.setAttribute(
-        "aSeed",
-        new THREE.Float32BufferAttribute(seedList, 1)
-      );
+        geometry = new THREE.BufferGeometry();
+        geometry.setAttribute(
+          "position",
+          new THREE.BufferAttribute(b0.positions, 3)
+        );
+        geometry.setAttribute(
+          "aPos1",
+          new THREE.BufferAttribute(b1.positions, 3)
+        );
+        geometry.setAttribute(
+          "aPos2",
+          new THREE.BufferAttribute(b2.positions, 3)
+        );
+        geometry.setAttribute("aLuma0", new THREE.BufferAttribute(b0.lumas, 1));
+        geometry.setAttribute("aLuma1", new THREE.BufferAttribute(b1.lumas, 1));
+        geometry.setAttribute("aLuma2", new THREE.BufferAttribute(b2.lumas, 1));
+        geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
 
-      material = new THREE.ShaderMaterial({
-        vertexShader: PARTICLE_VERT,
-        fragmentShader: PARTICLE_FRAG,
-        uniforms,
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        material = new THREE.ShaderMaterial({
+          vertexShader: PARTICLE_VERT,
+          fragmentShader: PARTICLE_FRAG,
+          uniforms,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        });
+
+        points = new THREE.Points(geometry, material);
+        scene.add(points);
+        setWebglReady(true);
+      })
+      .catch(() => {
+        // Fallback static image remains visible
       });
-
-      points = new THREE.Points(geometry, material);
-      scene.add(points);
-      setWebglReady(true);
-    };
 
     const targetPointer = new THREE.Vector2(0, 0);
     let targetActive = 0;
@@ -258,8 +320,6 @@ export function HeroCanvas({ shockTrigger, onTelemetry }: HeroCanvasProps) {
     let lastTime = performance.now();
     let fpsFrames = 0;
     let fpsLastSample = performance.now();
-    let currentFps = 60;
-    let lastCoords = { x: "0.00", y: "0.00" };
 
     const handleResize = () => {
       if (!container || isContextLost) return;
@@ -287,15 +347,12 @@ export function HeroCanvas({ shockTrigger, onTelemetry }: HeroCanvasProps) {
 
       const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
-      // Map NDC to world plane coordinates at z=0
-      const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.position.z;
+      const halfH =
+        Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) *
+        camera.position.z;
       const halfW = halfH * camera.aspect;
       targetPointer.set(nx * halfW, ny * halfH);
       targetActive = 1;
-      lastCoords = {
-        x: ((nx + 1) * 0.5).toFixed(2),
-        y: ((ny + 1) * 0.5).toFixed(2),
-      };
     };
 
     const handlePointerLeave = () => {
@@ -305,6 +362,7 @@ export function HeroCanvas({ shockTrigger, onTelemetry }: HeroCanvasProps) {
     const handleClick = () => {
       shockRunning = true;
       shockProgress = 0;
+      playImpulse();
     };
 
     const handleContextLost = (e: Event) => {
@@ -347,6 +405,13 @@ export function HeroCanvas({ shockTrigger, onTelemetry }: HeroCanvasProps) {
       uniforms.uPointerActive.value +=
         (targetActive - uniforms.uPointerActive.value) * 0.1;
 
+      // Smooth 3-state GPU morph weights
+      const s = targetShapeRef.current;
+      targetWeights.set(s === 0 ? 1 : 0, s === 1 ? 1 : 0, s === 2 ? 1 : 0);
+      weights.lerp(targetWeights, 0.075);
+      const morphDist = weights.distanceTo(targetWeights);
+      uniforms.uMorphEnergy.value = Math.min(morphDist * 1.4, 1.0);
+
       if (triggerShockRef.current) {
         triggerShockRef.current = false;
         shockRunning = true;
@@ -364,30 +429,28 @@ export function HeroCanvas({ shockTrigger, onTelemetry }: HeroCanvasProps) {
         uniforms.uShock.value = 0;
       }
 
-      // Subtle 3D tilt of the particle cloud toward cursor
       if (points) {
-        const tx = -uniforms.uPointer.value.y * 0.08 * uniforms.uPointerActive.value;
-        const ty = uniforms.uPointer.value.x * 0.08 * uniforms.uPointerActive.value;
+        const tx =
+          -uniforms.uPointer.value.y * 0.08 * uniforms.uPointerActive.value;
+        const ty =
+          uniforms.uPointer.value.x * 0.08 * uniforms.uPointerActive.value;
         points.rotation.x += (tx - points.rotation.x) * 0.06;
         points.rotation.y += (ty - points.rotation.y) * 0.06;
       }
 
       renderer.render(scene, camera);
 
-      // Live FPS telemetry sampled every 400ms (zero overhead)
       fpsFrames++;
       if (now - fpsLastSample >= 400) {
-        currentFps = Math.min(
-          144,
-          Math.round((fpsFrames * 1000) / (now - fpsLastSample))
-        );
+        const elapsed = now - fpsLastSample;
+        const fps = Math.min(144, Math.round((fpsFrames * 1000) / elapsed));
+        const frameMs = (elapsed / Math.max(fpsFrames, 1)).toFixed(1);
         fpsFrames = 0;
         fpsLastSample = now;
         telemetryRef.current?.({
-          fps: currentFps,
+          fps,
+          frameMs,
           particles: particleCount,
-          x: lastCoords.x,
-          y: lastCoords.y,
         });
       }
     };
@@ -421,12 +484,11 @@ export function HeroCanvas({ shockTrigger, onTelemetry }: HeroCanvasProps) {
       ref={containerRef}
       className="absolute inset-0 overflow-hidden bg-[var(--bg)]"
     >
-      {/* Static fallback for reduced motion, SSR, or WebGL unavailable */}
       <div
         className={`pointer-events-none absolute inset-0 bg-cover bg-center transition-opacity duration-500 ${
           webglReady ? "opacity-0" : "opacity-85"
         }`}
-        style={{ backgroundImage: "url('/images/hero-chrome-hardware.jpg')" }}
+        style={{ backgroundImage: `url('${MORPH_SOURCES[activeShape]}')` }}
       />
     </div>
   );

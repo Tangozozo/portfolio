@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Check, Copy, Mail, Printer } from "lucide-react";
 import { PROFILE } from "@/data/profile";
+import { playThermalPrint } from "@/lib/sound";
 
 function hashString(str: string): number {
   let h = 2166136261;
@@ -45,6 +46,7 @@ export function SpecTicketPrinter() {
 
   const handlePrint = (e: FormEvent) => {
     e.preventDefault();
+    playThermalPrint();
     const cleaned = name.trim() || "RECRUITER / GUEST";
     const h = hashString(`${cleaned}-${printCount + 1}`);
     const code = `TD-${(h & 0xffffff).toString(16).toUpperCase().padStart(6, "0")}`;

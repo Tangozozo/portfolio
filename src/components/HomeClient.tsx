@@ -21,8 +21,15 @@ import { CopyEmailButton } from "@/components/CopyEmailButton";
 import { SpecTicketPrinter } from "@/components/SpecTicketPrinter";
 import { CAPABILITIES, INTERESTS, JOURNEY, PROFILE } from "@/data/profile";
 import { PROJECTS } from "@/data/projects";
+import { playImpulse, playMetalClick } from "@/lib/sound";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const MORPH_PRESETS = [
+  { id: 0 as const, label: "01 CHROME" },
+  { id: 1 as const, label: "02 THORNS" },
+  { id: 2 as const, label: "03 X-RAY" },
+];
 
 const LAB_SLOTS = [
   {
@@ -50,11 +57,11 @@ const LAB_SLOTS = [
 
 export function HomeClient() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const [activeShape, setActiveShape] = useState<0 | 1 | 2>(0);
   const [telemetry, setTelemetry] = useState<ParticleTelemetry>({
     fps: 60,
-    particles: 14800,
-    x: "0.50",
-    y: "0.50",
+    frameMs: "16.6",
+    particles: 15552,
   });
   const [shockTrigger, setShockTrigger] = useState(0);
 
@@ -62,11 +69,18 @@ export function HomeClient() {
     setTelemetry(data);
   }, []);
 
+  const selectShape = useCallback((shape: 0 | 1 | 2) => {
+    setActiveShape(shape);
+    playImpulse();
+  }, []);
+
   const triggerImpulse = useCallback(() => {
     setShockTrigger((n) => n + 1);
+    playImpulse();
   }, []);
 
   const openTerminal = () => {
+    playMetalClick();
     window.dispatchEvent(new CustomEvent("td:open-terminal"));
   };
 
@@ -239,29 +253,52 @@ export function HomeClient() {
               </div>
             </div>
 
-            {/* Right GPU Particle Physics Instrument (1 Draw Call · 60FPS GLSL Flex) */}
+            {/* Right GPU Particle Physics Instrument (3-Artwork Morph · 1 Draw Call · 60FPS) */}
             <div className="relative min-h-[460px] overflow-hidden bg-[var(--bg)] lg:col-span-5 lg:min-h-full">
               <HeroCanvas
+                activeShape={activeShape}
                 shockTrigger={shockTrigger}
                 onTelemetry={handleTelemetry}
               />
 
-              {/* Live GPU Telemetry HUD */}
-              <div className="pointer-events-none relative z-10 flex h-full flex-col justify-between p-5 font-mono text-[10px] uppercase tracking-[0.16em]">
-                <div className="flex items-start justify-between gap-2 text-[var(--ink-muted)]">
+              {/* Live GPU Telemetry & Morph Selector HUD */}
+              <div className="pointer-events-none relative z-10 flex h-full flex-col justify-between p-5 font-mono text-[10px] uppercase tracking-[0.15em]">
+                <div className="flex flex-wrap items-start justify-between gap-2 text-[var(--ink-muted)]">
                   <span className="border border-[var(--line)] bg-[var(--bg)]/85 px-2.5 py-1 backdrop-blur-sm">
-                    + GPU.POINTS // {telemetry.particles.toLocaleString()} PTS · 1 DRAW
+                    + GPU.MORPH // {telemetry.particles.toLocaleString()} PTS · 1 DRAW
                   </span>
                   <span className="border border-[var(--line-strong)] bg-[var(--bg)]/85 px-2.5 py-1 text-[var(--ink)] backdrop-blur-sm">
                     <span className="mr-1.5 inline-block h-1.5 w-1.5 bg-[var(--blood)] align-middle" />
-                    {telemetry.fps} FPS
+                    {telemetry.fps} FPS · {telemetry.frameMs}MS
                   </span>
                 </div>
 
-                <div className="flex items-end justify-between gap-2 text-[var(--ink-muted)]">
-                  <span className="border border-[var(--line)] bg-[var(--bg)]/85 px-2.5 py-1 backdrop-blur-sm">
-                    HOVER REPEL · CLICK IMPULSE
-                  </span>
+                <div className="flex flex-wrap items-end justify-between gap-2 text-[var(--ink-muted)]">
+                  <div
+                    role="group"
+                    aria-label="Morph target artwork"
+                    className="pointer-events-auto flex items-center gap-1"
+                  >
+                    {MORPH_PRESETS.map((preset) => {
+                      const isActive = activeShape === preset.id;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => selectShape(preset.id)}
+                          aria-pressed={isActive}
+                          className={`btn-tactile border px-2 py-1 backdrop-blur-sm ${
+                            isActive
+                              ? "border-[var(--ink)] bg-[var(--ink)] text-[#020203]"
+                              : "border-[var(--line)] bg-[var(--bg)]/85 text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
                   <button
                     type="button"
                     onClick={triggerImpulse}
