@@ -6,7 +6,7 @@ import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  ArrowRight,
+  ArrowDown,
   ArrowUpRight,
   FileDown,
   Github,
@@ -25,7 +25,7 @@ import { PROJECTS } from "@/data/projects";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const RELIC_HOTSPOTS = [
+const HERO_PINS = [
   {
     id: "01",
     label: "GHOUL DEX",
@@ -33,49 +33,51 @@ const RELIC_HOTSPOTS = [
     detail: "Python data pipeline powering a fast vanilla-JS lore encyclopedia.",
     href: "/projects/ghoul-dex",
     cta: "Open Dossier",
-    posClass: "left-[50%] top-[24%]",
+    posClass: "left-[62%] top-[34%]",
   },
   {
     id: "02",
     label: "VINTED MONITOR",
     spec: "PYTHON / REAL-TIME FILTERING",
-    detail: "Low-latency listing tracker with in-memory deduplication & instant alerts.",
+    detail:
+      "Low-latency listing tracker with in-memory deduplication & instant alerts.",
     href: "/projects/vinted-live-monitor",
     cta: "Open Dossier",
-    posClass: "left-[29%] top-[53%]",
+    posClass: "left-[76%] top-[56%]",
   },
   {
     id: "03",
     label: "CORE STACK",
     spec: "NEXT.JS / THREE.JS / PYTHON",
-    detail: "Full-stack foundations, WebGL shaders, GSAP choreography & clean tooling.",
+    detail:
+      "Full-stack fundamentals, custom WebGL shaders, GSAP choreography & clean tooling.",
     href: "/#capabilities",
-    cta: "Inspect Matrix",
-    posClass: "left-[50%] top-[76%]",
+    cta: "Inspect Index",
+    posClass: "left-[46%] top-[44%]",
   },
 ] as const;
 
 const LAB_SLOTS = [
   {
-    code: "LAB—01",
-    title: "X-Ray Relic Lens Shader",
+    code: "01",
+    title: "X-Ray Optical Lens Shader",
     stack: "THREE.JS / GLSL / SOBEL",
     status: "LIVE IN HERO",
-    note: "Pointer-reactive optical X-Ray lens with Sobel engraving detection, scan pulses, and clickable hotspots.",
+    note: "Full-bleed pointer-reactive optical lens revealing engraved silver radiography and scan pulses on click.",
   },
   {
-    code: "LAB—02",
+    code: "02",
     title: "TD-OS Interactive Shell",
     stack: "TYPESCRIPT / KEYBOARD UX",
     status: "LIVE · PRESS /",
-    note: "Lightweight UNIX-style command drawer for technical recruiters to query builds directly.",
+    note: "Minimal UNIX-style command drawer for technical recruiters to query builds and contact directly.",
   },
   {
-    code: "LAB—03",
-    title: "Next Full-Stack Build",
+    code: "03",
+    title: "Next Production Build",
     stack: "NEXT.JS / PYTHON / API",
     status: "IN PROGRESS",
-    note: "Actively expanding @Tangozozo with new production web apps and real-time automation tools.",
+    note: "Actively expanding @Tangozozo with new full-stack applications and real-time automation utilities.",
   },
 ] as const;
 
@@ -95,11 +97,11 @@ export function HomeClient() {
     setPulseTrigger((n) => n + 1);
   }, []);
 
-  const selectedHotspot = RELIC_HOTSPOTS.find((s) => s.id === activeSpot);
-
   const openTerminal = () => {
     window.dispatchEvent(new CustomEvent("td:open-terminal"));
   };
+
+  const selectedPin = HERO_PINS.find((s) => s.id === activeSpot);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -109,24 +111,36 @@ export function HomeClient() {
 
     const ctx = gsap.context(() => {
       gsap.from("[data-hero-enter]", {
-        y: 22,
+        y: 26,
         opacity: 0,
-        duration: 0.85,
+        duration: 0.95,
         ease: "power3.out",
-        stagger: 0.08,
+        stagger: 0.09,
         clearProps: "transform,opacity",
+      });
+
+      gsap.to("[data-hero-parallax]", {
+        scale: 1.07,
+        opacity: 0.22,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "[data-hero-section]",
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.9,
+        },
       });
 
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
         gsap.from(el, {
-          y: 28,
+          y: 36,
           opacity: 0,
-          duration: 0.8,
+          duration: 0.85,
           ease: "power3.out",
           clearProps: "transform,opacity",
           scrollTrigger: {
             trigger: el,
-            start: "top 85%",
+            start: "top 84%",
             once: true,
           },
         });
@@ -136,11 +150,11 @@ export function HomeClient() {
         const items = group.querySelectorAll("[data-stagger-item]");
         if (!items.length) return;
         gsap.from(items, {
-          y: 22,
+          y: 26,
           opacity: 0,
-          duration: 0.7,
+          duration: 0.75,
           ease: "power3.out",
-          stagger: 0.07,
+          stagger: 0.08,
           clearProps: "transform,opacity",
           scrollTrigger: {
             trigger: group,
@@ -155,273 +169,267 @@ export function HomeClient() {
   }, []);
 
   return (
-    <div ref={rootRef} className="pt-14">
-      <div className="mx-auto max-w-[1440px] border-x border-[var(--line)]">
-        {/* SEC.00 — HERO SPECIFICATION SHEET */}
-        <section className="relative border-b border-[var(--line)]">
-          {/* Top Dossier Metadata Strip */}
+    <div ref={rootRef}>
+      {/* FULL-BLEED MONUMENTAL HERO (100vw x 100svh, ZERO BOXES) */}
+      <section
+        data-hero-section
+        className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[var(--bg)] pt-14"
+      >
+        {/* Full-bleed interactive WebGL hardware canvas */}
+        <div
+          data-hero-parallax
+          className="absolute inset-0 will-change-transform"
+        >
+          <HeroCanvas
+            xrayMode={xrayMode}
+            pulseTrigger={pulseTrigger}
+            onTelemetry={handleTelemetry}
+            onCanvasClick={() => setXrayMode((prev) => !prev)}
+          />
+        </div>
+
+        {/* Soft editorial legibility gradients (never boxing the image) */}
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#020203] via-[#020203]/35 to-[#020203]/55"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#020203]/85 via-[#020203]/25 to-transparent"
+          aria-hidden="true"
+        />
+
+        {/* Floating Interactive Callout Pins across the full-bleed canvas */}
+        {HERO_PINS.map((pin) => {
+          const isSelected = activeSpot === pin.id;
+          return (
+            <button
+              key={pin.id}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveSpot(isSelected ? null : pin.id);
+              }}
+              aria-expanded={isSelected}
+              aria-label={`Inspect ${pin.label}`}
+              className={`group absolute z-20 hidden -translate-x-1/2 -translate-y-1/2 md:flex md:items-center md:gap-2.5 ${pin.posClass}`}
+            >
+              <span
+                className={`flex h-7 w-7 items-center justify-center border font-mono text-[10px] transition-all duration-200 ${
+                  isSelected
+                    ? "scale-110 border-[var(--ink)] bg-[var(--ink)] text-[#020203]"
+                    : "border-[var(--line-strong)] bg-[#020203]/70 text-[var(--accent)] backdrop-blur-sm group-hover:scale-110 group-hover:border-[var(--ink)] group-hover:text-[var(--ink)]"
+                }`}
+              >
+                {pin.id}
+              </span>
+              <span className="h-px w-6 bg-[var(--line-strong)] transition-all duration-200 group-hover:w-10 group-hover:bg-[var(--ink)]" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--ink)]/85 drop-shadow">
+                {pin.label}
+              </span>
+            </button>
+          );
+        })}
+
+        {/* Floating Hotspot Sheet */}
+        {selectedPin && (
+          <div className="absolute right-6 bottom-28 z-30 w-[min(340px,calc(100vw-3rem))] border border-[var(--line-strong)] bg-[#020203]/92 p-5 font-mono backdrop-blur-md lg:right-12">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-[var(--accent)]">
+                  NODE.{selectedPin.id} // {selectedPin.label}
+                </p>
+                <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                  {selectedPin.spec}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveSpot(null)}
+                aria-label="Close inspection panel"
+                className="border border-[var(--line)] p-1 text-[var(--ink-muted)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+            <p className="mt-3 font-sans text-xs leading-relaxed text-[var(--ink)]/90">
+              {selectedPin.detail}
+            </p>
+            <Link
+              href={selectedPin.href}
+              className="mt-4 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-[var(--accent)] hover:text-[var(--ink)]"
+            >
+              <span>{selectedPin.cta}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        )}
+
+        {/* Top Editorial HUD Strip */}
+        <div
+          data-hero-enter
+          className="pointer-events-none relative z-10 mx-auto flex w-full max-w-[1440px] items-center justify-between px-6 pt-8 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--ink-muted)] sm:px-10 lg:px-14"
+        >
+          <span className="inline-flex items-center gap-2.5 text-[var(--accent)]">
+            <span className="h-1.5 w-1.5 bg-[var(--accent)]" aria-hidden="true" />
+            OPEN TO ROLES · APPRENTICESHIP · TRAINING
+          </span>
+
+          <div className="pointer-events-auto flex items-center gap-3">
+            <span className="hidden sm:inline text-[var(--ink)]/80">
+              X:{coords.x} · Y:{coords.y}
+            </span>
+            <button
+              type="button"
+              onClick={toggleXray}
+              className={`btn-tactile inline-flex items-center gap-1.5 border px-3 py-1.5 backdrop-blur-sm ${
+                xrayMode
+                  ? "border-[var(--ink)] bg-[var(--ink)] text-[#020203]"
+                  : "border-[var(--line-strong)] bg-[#020203]/70 text-[var(--accent)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+              }`}
+            >
+              <Scan className="h-3 w-3" aria-hidden="true" />
+              <span>{xrayMode ? "SURFACE" : "X-RAY"}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Bottom Monumental Typography Overlay */}
+        <div className="pointer-events-none relative z-10 mx-auto w-full max-w-[1440px] px-6 pb-10 sm:px-10 lg:px-14 lg:pb-14">
+          <p
+            data-hero-enter
+            className="font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--ink-muted)]"
+          >
+            ARCHIVE № TD—26 · MONTPELLIER, FRANCE
+          </p>
+
+          <h1
+            data-hero-enter
+            className="mt-4 font-display text-[clamp(3.8rem,10.5vw,9.6rem)] font-medium uppercase leading-[0.82] tracking-[-0.025em] text-[var(--ink)]"
+          >
+            TANGUY
+            <br />
+            <span className="italic font-normal text-[var(--accent)]">
+              DELALANDRE
+            </span>
+            <span className="text-[var(--ink-muted)]">.</span>
+          </h1>
+
           <div
             data-hero-enter
-            className="grid grid-cols-2 border-b border-[var(--line)] bg-[var(--surface)] font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)] lg:grid-cols-4"
+            className="mt-8 flex flex-col justify-between gap-8 border-t border-[var(--line)] pt-6 md:flex-row md:items-end"
           >
-            <div className="border-r border-[var(--line)] px-4 py-3 sm:px-6">
-              DOC № <span className="text-[var(--ink)]">TD—2026</span>
-            </div>
-            <div className="px-4 py-3 sm:px-6 lg:border-r lg:border-[var(--line)]">
-              CLASS <span className="text-[var(--ink)]">JUNIOR DEV</span>
-            </div>
-            <div className="border-t border-r border-[var(--line)] px-4 py-3 sm:px-6 lg:border-t-0">
-              BASE <span className="text-[var(--ink)]">MONTPELLIER, FR</span>
-            </div>
-            <div className="flex items-center justify-between border-t border-[var(--line)] px-4 py-3 sm:px-6 lg:border-t-0">
-              <span className="inline-flex items-center gap-2 text-[var(--accent)]">
-                <span className="h-1.5 w-1.5 bg-[var(--accent)]" aria-hidden="true" />
-                OPEN TO HIRE
-              </span>
-              <span className="hidden text-[10px] sm:inline">REV.02</span>
-            </div>
-          </div>
+            <p className="max-w-lg text-sm leading-relaxed text-[var(--ink)]/85 sm:text-base">
+              Self-driven{" "}
+              <span className="text-[var(--accent)]">junior developer</span>{" "}
+              crafting fast web applications, real-time Python tooling, and
+              high-contrast interactive interfaces. Move cursor for X-Ray lens ·
+              click anywhere to scan.
+            </p>
 
-          {/* Main Hero Split: Identity Sheet + Live WebGL Telemetry Instrument */}
-          <div className="grid min-h-[calc(100svh-6.75rem)] lg:grid-cols-12">
-            {/* Left Identity Column */}
-            <div className="flex flex-col justify-between border-b border-[var(--line)] p-6 sm:p-10 lg:col-span-7 lg:border-r lg:border-b-0 lg:p-12">
-              <div>
-                <div data-hero-enter className="inline-flex items-center gap-3">
-                  <span className="stamp-silver px-3 py-1 font-mono text-[10px] font-medium uppercase">
-                    ARCHIVE // OPEN TO ROLES · APPRENTICESHIP · TRAINING
-                  </span>
-                </div>
-
-                <h1
-                  data-hero-enter
-                  className="mt-8 font-display text-[clamp(3.6rem,8.4vw,7.4rem)] font-medium uppercase leading-[0.86] tracking-[-0.02em] text-[var(--ink)]"
-                >
-                  TANGUY
-                  <br />
-                  <span className="italic font-normal text-[var(--accent)]">
-                    DELALANDRE
-                  </span>
-                  <span className="text-[var(--ink-muted)]">.</span>
-                </h1>
-
-                <p
-                  data-hero-enter
-                  className="mt-8 max-w-xl text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg"
-                >
-                  Self-driven{" "}
-                  <span className="text-[var(--ink)]">junior developer</span>{" "}
-                  combining two years of computer science foundations with
-                  relentless solo shipping — fast web apps, real-time Python
-                  monitors, and high-craft interactive interfaces.
-                </p>
-
-                <div
-                  data-hero-enter
-                  className="mt-9 flex flex-wrap items-center gap-3"
-                >
-                  <Link
-                    href="/#work"
-                    className="btn-tactile inline-flex items-center gap-2.5 bg-[var(--ink)] px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#030304] hover:bg-[var(--accent)]"
-                  >
-                    <span>Inspect Work</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-
-                  <button
-                    type="button"
-                    onClick={openTerminal}
-                    className="btn-tactile inline-flex items-center gap-2.5 border border-[var(--line-strong)] bg-[var(--surface)] px-5 py-3.5 font-mono text-xs uppercase tracking-[0.14em] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                  >
-                    <Terminal className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                    <span>Launch Shell</span>
-                    <kbd className="border border-[var(--line)] px-1 text-[10px] text-[var(--ink-muted)]">
-                      /
-                    </kbd>
-                  </button>
-                </div>
-              </div>
-
-              {/* Bottom Hero Spec Strip */}
-              <div
-                data-hero-enter
-                className="mt-12 grid grid-cols-3 border-t border-[var(--line)] pt-6 font-mono text-[11px]"
+            <div className="pointer-events-auto flex flex-wrap items-center gap-4">
+              <Link
+                href="/#work"
+                className="btn-tactile inline-flex items-center gap-2.5 bg-[var(--ink)] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#020203] hover:bg-[var(--accent)]"
               >
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                    Core Stack
-                  </p>
-                  <p className="mt-1 text-[var(--ink)]">
-                    HTML / JS / PY / NEXT
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                    Education
-                  </p>
-                  <p className="mt-1 text-[var(--ink)]">BUT INFO · 2 YRS</p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                    Languages
-                  </p>
-                  <p className="mt-1 text-[var(--ink)]">FR NATIVE · EN PRO</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Interactive Oxidized-Silver Mask Relic (X-Ray Lens + Hotspots) */}
-            <div className="relative min-h-[460px] overflow-hidden bg-[var(--bg)] lg:col-span-5 lg:min-h-full">
-              <HeroCanvas
-                xrayMode={xrayMode}
-                pulseTrigger={pulseTrigger}
-                onTelemetry={handleTelemetry}
-                onCanvasClick={() => setXrayMode((prev) => !prev)}
-              />
-
-              {/* Interactive Hotspots (Reality. By Design. callout pins) */}
-              {RELIC_HOTSPOTS.map((spot) => {
-                const isSelected = activeSpot === spot.id;
-                return (
-                  <button
-                    key={spot.id}
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActiveSpot(isSelected ? null : spot.id);
-                    }}
-                    aria-expanded={isSelected}
-                    aria-label={`Inspect ${spot.label}`}
-                    className={`group absolute z-20 -translate-x-1/2 -translate-y-1/2 ${spot.posClass}`}
-                  >
-                    <span
-                      className={`flex h-7 w-7 items-center justify-center border font-mono text-[10px] transition-all duration-200 ${
-                        isSelected
-                          ? "scale-110 border-[var(--ink)] bg-[var(--ink)] text-[#020203]"
-                          : "border-[var(--line-strong)] bg-[#020203]/80 text-[var(--accent)] backdrop-blur-sm hover:scale-110 hover:border-[var(--ink)] hover:text-[var(--ink)]"
-                      }`}
-                    >
-                      {spot.id}
-                    </span>
-                  </button>
-                );
-              })}
-
-              {/* Floating Hotspot Inspection Card */}
-              {selectedHotspot && (
-                <div className="absolute inset-x-5 bottom-16 z-30 border border-[var(--line-strong)] bg-[#020203]/92 p-4 font-mono backdrop-blur-md">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--accent)]">
-                        NODE.{selectedHotspot.id} // {selectedHotspot.label}
-                      </p>
-                      <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
-                        {selectedHotspot.spec}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setActiveSpot(null)}
-                      aria-label="Close hotspot details"
-                      className="border border-[var(--line)] p-1 text-[var(--ink-muted)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </div>
-                  <p className="mt-2.5 font-sans text-xs leading-relaxed text-[var(--ink)]/90">
-                    {selectedHotspot.detail}
-                  </p>
-                  <Link
-                    href={selectedHotspot.href}
-                    className="mt-3 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] hover:text-[var(--ink)]"
-                  >
-                    <span>{selectedHotspot.cta}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                </div>
-              )}
-
-              {/* Top & Bottom HUD Controls */}
-              <div className="pointer-events-none relative z-10 flex h-full flex-col justify-between p-5 font-mono text-[10px] uppercase tracking-[0.18em]">
-                <div className="flex items-start justify-between text-[var(--ink-muted)]">
-                  <span className="border border-[var(--line)] bg-[var(--bg)]/80 px-2.5 py-1 backdrop-blur-sm">
-                    + RELIC.01 // {xrayMode ? "X-RAY" : "OXIDIZED SILVER"}
-                  </span>
-                  <span className="border border-[var(--line)] bg-[var(--bg)]/80 px-2.5 py-1 text-[var(--ink)] backdrop-blur-sm">
-                    X:{coords.x} · Y:{coords.y}
-                  </span>
-                </div>
-
-                <div className="flex items-end justify-between gap-2 text-[var(--ink-muted)]">
-                  <span className="border border-[var(--line)] bg-[var(--bg)]/80 px-2.5 py-1 backdrop-blur-sm">
-                    HOVER LENS · CLICK TO SCAN
-                  </span>
-                  <button
-                    type="button"
-                    onClick={toggleXray}
-                    className={`pointer-events-auto btn-tactile inline-flex items-center gap-1.5 border px-2.5 py-1 backdrop-blur-sm ${
-                      xrayMode
-                        ? "border-[var(--ink)] bg-[var(--ink)] text-[#020203]"
-                        : "border-[var(--line-strong)] bg-[var(--bg)]/85 text-[var(--accent)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
-                    }`}
-                  >
-                    <Scan className="h-3 w-3" aria-hidden="true" />
-                    <span>{xrayMode ? "SURFACE" : "X-RAY"}</span>
-                  </button>
-                </div>
-              </div>
+                <span>Selected Work</span>
+                <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <button
+                type="button"
+                onClick={openTerminal}
+                className="btn-tactile inline-flex items-center gap-2 border border-[var(--line-strong)] bg-[#020203]/75 px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink)] backdrop-blur-sm hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <Terminal className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                <span>Shell</span>
+                <kbd className="border border-[var(--line)] px-1 text-[10px] text-[var(--ink-muted)]">
+                  /
+                </kbd>
+              </button>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* SEC.01 — SELECTED WORK (MARKING SHEET INDEX) */}
-        <section id="work" className="border-b border-[var(--line)]">
+      {/* SEC.01 — SELECTED WORK (OPEN AVANT-GARDE COUTURE PLATES) */}
+      <section id="work" className="relative py-28 sm:py-36 lg:py-44">
+        <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
           <div
             data-reveal
-            className="grid gap-6 border-b border-[var(--line)] bg-[var(--surface)]/60 px-6 py-10 sm:px-10 md:grid-cols-12 md:items-end lg:px-12 lg:py-14"
+            className="mb-24 flex flex-col justify-between gap-6 border-b border-[var(--line)] pb-10 md:flex-row md:items-end"
           >
-            <div className="md:col-span-7">
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
-                SEC.01 // SELECTED BUILDS
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--accent)]">
+                01 // SELECTED ARCHIVE
               </p>
-              <h2 className="mt-3 font-display text-5xl font-medium uppercase tracking-tight text-[var(--ink)] sm:text-6xl lg:text-7xl">
-                Work <span className="italic font-normal text-[var(--accent)]">Archive</span>
+              <h2 className="mt-4 font-display text-5xl font-medium uppercase leading-[0.9] tracking-tight text-[var(--ink)] sm:text-7xl lg:text-8xl">
+                Built to{" "}
+                <span className="italic font-normal text-[var(--accent)]">
+                  endure
+                </span>
+                .
               </h2>
             </div>
-            <p className="font-mono text-xs leading-relaxed text-[var(--ink-muted)] md:col-span-5 md:text-right">
-              DOCUMENTED PROJECTS — DATA PIPELINES, REAL-TIME TOOLING &amp;
-              CREATIVE ENGINEERING. CLICK ANY ROW TO OPEN ITS FULL DOSSIER.
+            <p className="max-w-sm font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-[var(--ink-muted)] md:text-right">
+              DATA PIPELINES, REAL-TIME TOOLING &amp; CREATIVE ENGINEERING.
+              SELECT ANY PLATE TO INSPECT ITS FULL DOSSIER.
             </p>
           </div>
 
-          <div className="divide-y divide-[var(--line)]">
-            {PROJECTS.map((project, idx) => (
-              <article
-                key={project.slug}
-                data-reveal
-                className="group grid transition-colors duration-200 hover:bg-[var(--surface)]/70 lg:grid-cols-12"
-              >
-                {/* Left Index & Metadata */}
-                <div className="flex flex-col justify-between border-b border-[var(--line)] p-6 sm:p-8 lg:col-span-7 lg:border-r lg:border-b-0 lg:p-10">
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em]">
-                      <div className="flex items-center gap-3">
-                        <span className="text-[var(--accent)]">
-                          № {project.index}
-                        </span>
-                        <span className="text-[var(--ink-muted)]">
-                          {project.year}
-                        </span>
-                        <span className="text-[var(--ink-muted)]">
-                          // {project.category}
-                        </span>
-                      </div>
-                      <span className="border border-[var(--line-strong)] px-2 py-0.5 text-[10px] text-[var(--ink)]">
-                        {project.status}
+          <div className="space-y-32 lg:space-y-44">
+            {PROJECTS.map((project, idx) => {
+              const reversed = idx % 2 === 1;
+              return (
+                <article
+                  key={project.slug}
+                  data-reveal
+                  className="group relative grid items-center gap-10 lg:grid-cols-12 lg:gap-14"
+                >
+                  {/* Giant ghost index behind the plate (Yohji Yamamoto 1981 spirit) */}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute -top-16 font-display text-[11rem] font-normal leading-none text-[var(--ink)]/[0.045] select-none sm:text-[15rem] lg:-top-24 lg:text-[19rem] ${
+                      reversed ? "left-0" : "right-0"
+                    }`}
+                  >
+                    {project.index}
+                  </span>
+
+                  {/* Full-bleed dark visual plate (zero heavy box frame) */}
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    className={`relative block aspect-[16/10] overflow-hidden bg-[var(--surface)] lg:col-span-7 ${
+                      reversed ? "lg:order-2" : ""
+                    }`}
+                  >
+                    <Image
+                      src={project.image}
+                      alt={project.imageAlt}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 58vw"
+                      className="object-cover opacity-90 transition-all duration-700 ease-out group-hover:scale-[1.035] group-hover:opacity-100"
+                      priority={idx === 0}
+                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#020203]/65 via-transparent to-[#020203]/15" />
+                    <span className="absolute left-5 bottom-5 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--ink)]/80">
+                      PLATE.{project.index} · {project.year}
+                    </span>
+                  </Link>
+
+                  {/* Editorial copy column */}
+                  <div
+                    className={`relative z-10 lg:col-span-5 ${
+                      reversed ? "lg:order-1" : ""
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--ink-muted)]">
+                      <span className="text-[var(--accent)]">
+                        № {project.index}
                       </span>
+                      <span>//</span>
+                      <span>{project.category}</span>
                     </div>
 
-                    <h3 className="mt-5 font-display text-4xl font-medium uppercase tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl">
+                    <h3 className="mt-5 font-display text-4xl font-medium uppercase leading-[0.92] tracking-tight text-[var(--ink)] sm:text-6xl">
                       <Link
                         href={`/projects/${project.slug}`}
                         className="transition-colors duration-200 group-hover:text-[var(--accent)]"
@@ -430,21 +438,17 @@ export function HomeClient() {
                       </Link>
                     </h3>
 
-                    <p className="mt-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink)]/80">
+                    <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink)]/75">
                       {project.stack.join(" / ")}
                     </p>
 
-                    <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--ink-muted)]">
+                    <p className="mt-6 text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
                       {project.summary}
                     </p>
 
                     {project.languages && (
-                      <div className="mt-6 max-w-md border border-[var(--line)] bg-[var(--bg)] p-3.5">
-                        <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                          <span>Codebase Telemetry</span>
-                          <span>100%</span>
-                        </div>
-                        <div className="flex h-1.5 w-full overflow-hidden bg-[var(--surface-2)]">
+                      <div className="mt-7 border-t border-[var(--line)] pt-5">
+                        <div className="flex h-1 w-full overflow-hidden bg-[var(--surface-2)]">
                           {project.languages.map((lang) => (
                             <div
                               key={lang.name}
@@ -456,14 +460,14 @@ export function HomeClient() {
                             />
                           ))}
                         </div>
-                        <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-[var(--ink-muted)]">
+                        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-[11px] text-[var(--ink-muted)]">
                           {project.languages.map((lang) => (
                             <span
                               key={lang.name}
                               className="inline-flex items-center gap-1.5"
                             >
                               <span
-                                className="h-2 w-2"
+                                className="h-1.5 w-1.5"
                                 style={{ backgroundColor: lang.color }}
                                 aria-hidden="true"
                               />
@@ -476,71 +480,60 @@ export function HomeClient() {
                         </div>
                       </div>
                     )}
-                  </div>
 
-                  <div className="mt-8 flex items-center gap-5 pt-4">
-                    <Link
-                      href={`/projects/${project.slug}`}
-                      className="btn-tactile inline-flex items-center gap-2 border border-[var(--line-strong)] bg-[var(--bg)] px-4 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[var(--ink)] group-hover:border-[var(--accent)] group-hover:bg-[var(--accent)] group-hover:text-[#030304]"
-                    >
-                      <span>Open Dossier</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                    {project.repoUrl && (
-                      <a
-                        href={project.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="link-underline font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                    <div className="mt-9 flex items-center gap-6">
+                      <Link
+                        href={`/projects/${project.slug}`}
+                        className="link-underline inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
                       >
-                        Source
-                      </a>
-                    )}
+                        <span>Inspect Dossier</span>
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                      {project.repoUrl && (
+                        <a
+                          href={project.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="link-underline font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                        >
+                          Source
+                        </a>
+                      )}
+                    </div>
                   </div>
-                </div>
-
-                {/* Right Bespoke Cover Artwork */}
-                <Link
-                  href={`/projects/${project.slug}`}
-                  className="relative block aspect-[16/10] overflow-hidden bg-[var(--bg)] lg:col-span-5 lg:aspect-auto"
-                >
-                  <Image
-                    src={project.image}
-                    alt={project.imageAlt}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                    className="object-cover opacity-90 transition-all duration-500 ease-out group-hover:scale-[1.03] group-hover:opacity-100"
-                    priority={idx === 0}
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030304]/70 via-transparent to-[#030304]/25" />
-                  <span className="absolute right-4 bottom-4 border border-[var(--line-strong)] bg-[#030304]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--ink)]">
-                    FIG.{project.index}
-                  </span>
-                </Link>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* SEC.02 — LAB & EXPERIMENTS (MATHIS BIABIANY SPIRIT) */}
-        <section id="lab" className="border-b border-[var(--line)]">
+      {/* SEC.02 — THE LAB (OPEN MINIMALIST STRIP) */}
+      <section
+        id="lab"
+        className="border-y border-[var(--line)] bg-[var(--surface)]/40 py-24 sm:py-28"
+      >
+        <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
           <div
             data-reveal
-            className="flex flex-col justify-between gap-4 border-b border-[var(--line)] bg-[var(--surface)]/60 px-6 py-8 sm:flex-row sm:items-end sm:px-10 lg:px-12"
+            className="mb-14 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
           >
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
-                SEC.02 // R&amp;D SANDBOX
+              <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--accent)]">
+                02 // R&amp;D SANDBOX
               </p>
-              <h2 className="mt-2 font-display text-4xl font-medium uppercase tracking-tight text-[var(--ink)] sm:text-5xl">
-                The <span className="italic font-normal text-[var(--accent)]">Lab</span>
+              <h2 className="mt-3 font-display text-4xl font-medium uppercase tracking-tight text-[var(--ink)] sm:text-6xl">
+                The{" "}
+                <span className="italic font-normal text-[var(--accent)]">
+                  Lab
+                </span>
               </h2>
             </div>
             <a
               href={PROFILE.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-tactile inline-flex w-fit items-center gap-2 border border-[var(--line-strong)] bg-[var(--bg)] px-4 py-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              className="link-underline inline-flex w-fit items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-[var(--ink-muted)] hover:text-[var(--ink)]"
             >
               <Github className="h-3.5 w-3.5" aria-hidden="true" />
               <span>@{PROFILE.githubHandle}</span>
@@ -550,104 +543,105 @@ export function HomeClient() {
 
           <div
             data-stagger-group
-            className="grid divide-y divide-[var(--line)] md:grid-cols-3 md:divide-x md:divide-y-0"
+            className="grid gap-12 md:grid-cols-3 lg:gap-16"
           >
             {LAB_SLOTS.map((slot) => (
               <div
                 key={slot.code}
                 data-stagger-item
-                className="flex flex-col justify-between p-6 sm:p-8"
+                className="flex flex-col justify-between border-t border-[var(--line)] pt-6"
               >
                 <div>
-                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em]">
-                    <span className="text-[var(--accent)]">{slot.code}</span>
-                    <span className="text-[var(--ink-muted)]">{slot.status}</span>
+                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em]">
+                    <span className="text-[var(--accent)]">
+                      LAB.{slot.code}
+                    </span>
+                    <span className="text-[var(--ink-muted)]">
+                      {slot.status}
+                    </span>
                   </div>
-                  <h3 className="mt-4 font-display text-xl font-bold uppercase text-[var(--ink)]">
+                  <h3 className="mt-4 font-display text-2xl font-medium uppercase text-[var(--ink)]">
                     {slot.title}
                   </h3>
-                  <p className="mt-1.5 font-mono text-[11px] text-[var(--ink-muted)]">
+                  <p className="mt-1.5 font-mono text-[11px] tracking-[0.12em] text-[var(--ink-muted)]">
                     {slot.stack}
                   </p>
                   <p className="mt-4 text-sm leading-relaxed text-[var(--ink-muted)]">
                     {slot.note}
                   </p>
                 </div>
-                {slot.code === "LAB—02" && (
+                {slot.code === "02" && (
                   <button
                     type="button"
                     onClick={openTerminal}
-                    className="mt-6 inline-flex w-fit items-center gap-1.5 font-mono text-xs uppercase tracking-[0.12em] text-[var(--accent)] hover:underline"
+                    className="link-underline mt-6 inline-flex w-fit items-center gap-1.5 font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]"
                   >
                     <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Run Shell Now</span>
+                    <span>Launch Shell</span>
                   </button>
                 )}
               </div>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* SEC.03 — SPECIFICATION MATRIX (CAPABILITIES + JOURNEY) */}
-        <section
-          id="capabilities"
-          className="sheet-grid border-b border-[var(--line)]"
-        >
-          <div
-            data-reveal
-            className="border-b border-[var(--line)] bg-[var(--surface)]/80 px-6 py-10 sm:px-10 lg:px-12 lg:py-14"
-          >
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
-              SEC.03 // SPECIFICATION MATRIX
+      {/* SEC.03 — CAPABILITIES & RECORD (EXHIBITION CATALOGUE INDEX) */}
+      <section id="capabilities" className="py-28 sm:py-36">
+        <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
+          <div data-reveal className="mb-16 max-w-3xl">
+            <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--accent)]">
+              03 // SPECIFICATION INDEX
             </p>
-            <h2 className="mt-3 font-display text-5xl font-medium uppercase tracking-tight text-[var(--ink)] sm:text-6xl">
+            <h2 className="mt-4 font-display text-5xl font-medium uppercase leading-[0.9] tracking-tight text-[var(--ink)] sm:text-7xl">
               Capabilities &amp;{" "}
-              <span className="italic font-normal text-[var(--accent)]">Record</span>
+              <span className="italic font-normal text-[var(--accent)]">
+                Record
+              </span>
             </h2>
           </div>
 
-          {/* 3-Column Capability Matrix */}
           <div
             data-stagger-group
-            className="grid divide-y divide-[var(--line)] border-b border-[var(--line)] bg-[var(--bg)]/90 md:grid-cols-3 md:divide-x md:divide-y-0"
+            className="grid gap-12 border-t border-[var(--line)] pt-12 md:grid-cols-3 lg:gap-16"
           >
             {CAPABILITIES.map((cap) => (
               <div
                 key={cap.index}
                 data-stagger-item
-                className="flex flex-col justify-between p-6 sm:p-8 lg:p-10"
+                className="flex flex-col justify-between"
               >
                 <div>
-                  <span className="font-mono text-xs text-[var(--accent)]">
-                    SPEC.{cap.index}
+                  <span className="font-mono text-xs tracking-[0.2em] text-[var(--accent)]">
+                    {cap.index}
                   </span>
-                  <h3 className="mt-4 font-display text-2xl font-bold uppercase text-[var(--ink)]">
+                  <h3 className="mt-4 font-display text-3xl font-medium uppercase text-[var(--ink)]">
                     {cap.title}
                   </h3>
                   <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
                     {cap.description}
                   </p>
                 </div>
-                <p className="mt-8 border-t border-[var(--line)] pt-4 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--ink)]">
+                <p className="mt-8 border-t border-[var(--line)] pt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink)]/85">
                   {cap.items.join(" / ")}
                 </p>
               </div>
             ))}
           </div>
 
-          {/* Candidate Timeline Log */}
-          <div data-reveal className="bg-[var(--bg)]/95">
-            <div className="border-b border-[var(--line)] bg-[var(--surface)] px-6 py-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)] sm:px-10 lg:px-12">
+          {/* Chronological Record */}
+          <div data-reveal className="mt-24">
+            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.24em] text-[var(--ink-muted)]">
               CHRONOLOGICAL LOG // EDUCATION &amp; EXPERIENCE
-            </div>
-            <div className="divide-y divide-[var(--line)]">
+            </p>
+            <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
               {JOURNEY.map((entry) => (
                 <div
                   key={`${entry.organization}-${entry.period}`}
-                  className="grid gap-4 px-6 py-7 sm:px-10 md:grid-cols-12 md:gap-8 lg:px-12"
+                  className="grid gap-4 py-8 md:grid-cols-12 md:gap-10"
                 >
                   <div className="font-mono md:col-span-3">
-                    <p className="text-xs text-[var(--accent)]">
+                    <p className="text-xs tracking-[0.14em] text-[var(--accent)]">
                       {entry.period}
                     </p>
                     <p className="mt-1 text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
@@ -655,20 +649,20 @@ export function HomeClient() {
                     </p>
                   </div>
                   <div className="md:col-span-9">
-                    <h3 className="font-display text-xl font-bold uppercase text-[var(--ink)]">
+                    <h3 className="font-display text-2xl font-medium uppercase text-[var(--ink)] sm:text-3xl">
                       {entry.title}{" "}
                       <span className="font-mono text-xs font-normal text-[var(--ink-muted)]">
                         // {entry.organization}
                       </span>
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
+                    <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[var(--ink-muted)]">
                       {entry.summary}
                     </p>
-                    <ul className="mt-3.5 space-y-1.5 text-sm text-[var(--ink)]/90">
+                    <ul className="mt-4 space-y-1.5 text-sm text-[var(--ink)]/85">
                       {entry.highlights.map((h) => (
-                        <li key={h} className="flex items-start gap-2.5">
+                        <li key={h} className="flex items-start gap-3">
                           <span
-                            className="mt-2 h-1 w-2 shrink-0 bg-[var(--accent)]"
+                            className="mt-2.5 h-px w-3 shrink-0 bg-[var(--accent)]"
                             aria-hidden="true"
                           />
                           <span>{h}</span>
@@ -680,184 +674,179 @@ export function HomeClient() {
               ))}
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* SEC.04 — OPERATOR PROFILE (ABOUT) */}
-        <section id="about" className="border-b border-[var(--line)]">
-          <div className="grid lg:grid-cols-12">
-            <div
-              data-reveal
-              className="flex flex-col justify-between border-b border-[var(--line)] bg-[var(--surface)]/50 p-6 sm:p-10 lg:col-span-5 lg:border-r lg:border-b-0 lg:p-12"
-            >
-              <div>
-                <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
-                  SEC.04 // OPERATOR PROFILE
-                </p>
-                <h2 className="mt-3 font-display text-4xl font-medium uppercase leading-[0.94] tracking-tight text-[var(--ink)] sm:text-6xl">
-                  Precision outside code,{" "}
-                  <span className="italic font-normal text-[var(--accent)]">
-                    precision inside code.
-                  </span>
-                </h2>
-              </div>
+      {/* SEC.04 — ABOUT (EDITORIAL MANIFESTO) */}
+      <section
+        id="about"
+        className="border-t border-[var(--line)] bg-[var(--surface)]/30 py-28 sm:py-36"
+      >
+        <div className="mx-auto grid max-w-[1440px] gap-16 px-6 sm:px-10 lg:grid-cols-12 lg:px-14">
+          <div data-reveal className="lg:col-span-5">
+            <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--accent)]">
+              04 // PROFILE
+            </p>
+            <h2 className="mt-4 font-display text-4xl font-medium uppercase leading-[0.94] tracking-tight text-[var(--ink)] sm:text-6xl">
+              Precision outside code,{" "}
+              <span className="italic font-normal text-[var(--accent)]">
+                precision inside code.
+              </span>
+            </h2>
 
-              <div className="mt-10 grid grid-cols-2 border border-[var(--line)] bg-[var(--bg)] font-mono">
-                {PROFILE.languages.map((lang, i) => (
-                  <div
-                    key={lang.name}
-                    className={`p-4 ${
-                      i === 0 ? "border-r border-[var(--line)]" : ""
-                    }`}
-                  >
-                    <p className="text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                      LANG.0{i + 1}
-                    </p>
-                    <p className="mt-1 text-xs font-semibold uppercase text-[var(--ink)]">
-                      {lang.name}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-[var(--accent)]">
-                      {lang.level}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div data-reveal className="flex flex-col justify-between lg:col-span-7">
-              <div className="space-y-5 border-b border-[var(--line)] p-6 sm:p-10 lg:p-12">
-                <p className="text-base leading-relaxed text-[var(--ink)] sm:text-lg">
-                  Trained in computer science fundamentals, driven by building
-                  real software from scratch. I learn fastest at the edge of a
-                  hard problem — shipping tools that run clean, fast, and hold
-                  up under scrutiny.
-                </p>
-                <p className="text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
-                  My background mixes CS fundamentals with high-volume
-                  operational discipline (150–200 daily customers and onboarding
-                  new hires at Carrefour) and early 3D/VR kitchen modeling.
-                  I&apos;m actively looking for a{" "}
-                  <span className="text-[var(--ink)]">
-                    junior developer role, apprenticeship, or dev training
-                  </span>{" "}
-                  where I can contribute immediately and level up fast.
-                </p>
-              </div>
-
-              <div
-                data-stagger-group
-                className="grid divide-y divide-[var(--line)] sm:grid-cols-2 sm:divide-y-0"
-              >
-                {INTERESTS.map((item, idx) => (
-                  <div
-                    key={item.label}
-                    data-stagger-item
-                    className={`p-6 sm:p-7 ${
-                      idx % 2 === 0 ? "sm:border-r sm:border-[var(--line)]" : ""
-                    } ${idx < 2 ? "sm:border-b sm:border-[var(--line)]" : ""}`}
-                  >
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent)]">
-                      DISCIPLINE // 0{idx + 1}
-                    </p>
-                    <p className="mt-2 font-display text-base font-bold uppercase text-[var(--ink)]">
-                      {item.label}
-                    </p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-muted)]">
-                      {item.detail}
-                    </p>
-                  </div>
-                ))}
-              </div>
+            <div className="mt-10 flex gap-10 border-t border-[var(--line)] pt-6 font-mono">
+              {PROFILE.languages.map((lang) => (
+                <div key={lang.name}>
+                  <p className="text-xs uppercase tracking-[0.14em] text-[var(--ink)]">
+                    {lang.name}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[var(--accent)]">
+                    {lang.level}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
-        </section>
 
-        {/* SEC.05 — DISPATCH & TD-PRESS (RINAT SEIF INSPIRED IN ULTRA-DARK) */}
-        <section id="contact" className="bg-[var(--surface)]/40">
-          <div className="grid lg:grid-cols-12">
-            {/* Left Direct Contact */}
+          <div data-reveal className="space-y-8 lg:col-span-7">
+            <p className="font-display text-2xl font-normal leading-snug text-[var(--ink)] sm:text-3xl">
+              Trained in computer science fundamentals, driven by building real
+              software from scratch. I learn fastest at the edge of a hard
+              problem — shipping tools that run clean, fast, and hold up under
+              scrutiny.
+            </p>
+            <p className="max-w-2xl text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
+              My background mixes CS foundations with high-volume operational
+              discipline (150–200 daily customers and onboarding new hires at
+              Carrefour) and early 3D/VR kitchen modeling. I&apos;m actively
+              looking for a{" "}
+              <span className="text-[var(--ink)]">
+                junior developer role, apprenticeship, or dev training
+              </span>{" "}
+              where I can contribute immediately and keep raising the bar.
+            </p>
+
             <div
-              data-reveal
-              className="flex flex-col justify-between border-b border-[var(--line)] p-6 sm:p-10 lg:col-span-6 lg:border-r lg:border-b-0 lg:p-12"
+              data-stagger-group
+              className="grid gap-8 border-t border-[var(--line)] pt-8 sm:grid-cols-2"
             >
-              <div>
-                <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
-                  SEC.05 // DIRECT DISPATCH
-                </p>
-                <h2 className="mt-4 font-display text-[clamp(3rem,6.4vw,5.6rem)] font-medium uppercase leading-[0.88] tracking-[-0.02em] text-[var(--ink)]">
-                  Ready to{" "}
-                  <span className="italic font-normal text-[var(--accent)]">
-                    ship
-                  </span>
-                  .
-                </h2>
-                <p className="mt-5 max-w-md text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
-                  Hiring a driven junior developer, apprentice, or trainee in
-                  Montpellier or remote? Copy my email in one click or print a
-                  specification slip on the right.
-                </p>
+              {INTERESTS.map((item, idx) => (
+                <div key={item.label} data-stagger-item>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--accent)]">
+                    0{idx + 1} // {item.label}
+                  </p>
+                  <p className="mt-2 text-xs leading-relaxed text-[var(--ink-muted)]">
+                    {item.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <CopyEmailButton variant="primary" />
+      {/* SEC.05 — CONTACT & TD-PRESS */}
+      <section
+        id="contact"
+        className="border-t border-[var(--line)] py-28 sm:py-36"
+      >
+        <div className="mx-auto grid max-w-[1440px] gap-16 px-6 sm:px-10 lg:grid-cols-12 lg:px-14">
+          <div
+            data-reveal
+            className="flex flex-col justify-between lg:col-span-6"
+          >
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--accent)]">
+                05 // DIRECT DISPATCH
+              </p>
+              <h2 className="mt-4 font-display text-[clamp(3.2rem,7vw,6.4rem)] font-medium uppercase leading-[0.86] tracking-[-0.02em] text-[var(--ink)]">
+                Ready to{" "}
+                <span className="italic font-normal text-[var(--accent)]">
+                  ship
+                </span>
+                .
+              </h2>
+              <p className="mt-6 max-w-md text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
+                Hiring a driven junior developer, apprentice, or trainee in
+                Montpellier or remote? Copy my email in one click or print a
+                custom pass on the right.
+              </p>
+
+              <div className="mt-9 flex flex-wrap items-center gap-3">
+                <CopyEmailButton variant="primary" />
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="btn-tactile inline-flex items-center gap-2 border border-[var(--line-strong)] px-5 py-3.5 font-mono text-xs uppercase tracking-[0.14em] text-[var(--ink)] hover:border-[var(--ink)]"
+                >
+                  <Mail
+                    className="h-3.5 w-3.5 text-[var(--accent)]"
+                    aria-hidden="true"
+                  />
+                  <span>Mail App</span>
+                </a>
+                {PROFILE.cvUrl && (
                   <a
-                    href={`mailto:${PROFILE.email}`}
-                    className="btn-tactile inline-flex items-center gap-2 border border-[var(--line-strong)] bg-[var(--bg)] px-5 py-3.5 font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink)] hover:border-[var(--ink)]"
+                    href={PROFILE.cvUrl}
+                    download
+                    className="btn-tactile inline-flex items-center gap-2 border border-[var(--line-strong)] px-5 py-3.5 font-mono text-xs uppercase tracking-[0.14em] text-[var(--ink)] hover:border-[var(--ink)]"
                   >
-                    <Mail className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                    <span>Mail App</span>
+                    <FileDown
+                      className="h-3.5 w-3.5 text-[var(--accent)]"
+                      aria-hidden="true"
+                    />
+                    <span>CV PDF</span>
                   </a>
-                  {PROFILE.cvUrl && (
-                    <a
-                      href={PROFILE.cvUrl}
-                      download
-                      className="btn-tactile inline-flex items-center gap-2 border border-[var(--line-strong)] bg-[var(--bg)] px-5 py-3.5 font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink)] hover:border-[var(--ink)]"
-                    >
-                      <FileDown className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                      <span>CV PDF</span>
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-12 space-y-2.5 border-t border-[var(--line)] pt-6 font-mono text-xs text-[var(--ink-muted)]">
-                <a
-                  href={PROFILE.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between py-1 transition-colors hover:text-[var(--ink)]"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <Github className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                    GITHUB
-                  </span>
-                  <span>github.com/{PROFILE.githubHandle}</span>
-                </a>
-                <a
-                  href={PROFILE.phoneHref}
-                  className="flex items-center justify-between py-1 transition-colors hover:text-[var(--ink)]"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <Phone className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                    PHONE
-                  </span>
-                  <span>{PROFILE.phone}</span>
-                </a>
-                <div className="flex items-center justify-between py-1">
-                  <span className="inline-flex items-center gap-2">
-                    <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                    LOCATION
-                  </span>
-                  <span>{PROFILE.location}</span>
-                </div>
+                )}
               </div>
             </div>
 
-            {/* Right Interactive TD-Press Printer */}
-            <div data-reveal className="p-6 sm:p-10 lg:col-span-6 lg:p-12">
-              <SpecTicketPrinter />
+            <div className="mt-14 space-y-3 border-t border-[var(--line)] pt-6 font-mono text-xs text-[var(--ink-muted)]">
+              <a
+                href={PROFILE.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between py-1 transition-colors hover:text-[var(--ink)]"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Github
+                    className="h-3.5 w-3.5 text-[var(--accent)]"
+                    aria-hidden="true"
+                  />
+                  GITHUB
+                </span>
+                <span>github.com/{PROFILE.githubHandle}</span>
+              </a>
+              <a
+                href={PROFILE.phoneHref}
+                className="flex items-center justify-between py-1 transition-colors hover:text-[var(--ink)]"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Phone
+                    className="h-3.5 w-3.5 text-[var(--accent)]"
+                    aria-hidden="true"
+                  />
+                  PHONE
+                </span>
+                <span>{PROFILE.phone}</span>
+              </a>
+              <div className="flex items-center justify-between py-1">
+                <span className="inline-flex items-center gap-2">
+                  <MapPin
+                    className="h-3.5 w-3.5 text-[var(--accent)]"
+                    aria-hidden="true"
+                  />
+                  LOCATION
+                </span>
+                <span>{PROFILE.location}</span>
+              </div>
             </div>
           </div>
-        </section>
-      </div>
+
+          <div data-reveal className="lg:col-span-6">
+            <SpecTicketPrinter />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

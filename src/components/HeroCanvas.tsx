@@ -27,15 +27,15 @@ const MASK_FRAG = /* glsl */ `
 
   varying vec2 vUv;
 
-  // Aspect-preserving cover/contain fit so the mask never stretches
-  vec2 fitContain(vec2 uv, vec2 res, vec2 img) {
+  // Full-bleed aspect-preserving cover fit across the entire 100vw x 100svh viewport
+  vec2 fitCover(vec2 uv, vec2 res, vec2 img) {
     float screenRatio = res.x / max(res.y, 1.0);
     float imgRatio = img.x / max(img.y, 1.0);
     vec2 scale = vec2(1.0);
     if (screenRatio > imgRatio) {
-      scale.x = screenRatio / imgRatio;
-    } else {
       scale.y = imgRatio / screenRatio;
+    } else {
+      scale.x = screenRatio / imgRatio;
     }
     return (uv - 0.5) * scale + 0.5;
   }
@@ -48,8 +48,8 @@ const MASK_FRAG = /* glsl */ `
     vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
 
     // Subtle physical parallax as pointer moves
-    vec2 parallax = (uPointer - 0.5) * 0.024 * uPointerActive;
-    vec2 baseUv = fitContain(vUv - parallax, uResolution, uImageSize);
+    vec2 parallax = (uPointer - 0.5) * 0.02 * uPointerActive;
+    vec2 baseUv = fitCover(vUv - parallax, uResolution, uImageSize);
 
     // Distance to cursor in aspect-corrected space
     float dist = length((vUv - uPointer) * aspect);
@@ -200,7 +200,7 @@ export function HeroCanvas({
           container.clientHeight * dpr
         ),
       },
-      uImageSize: { value: new THREE.Vector2(768, 1024) },
+      uImageSize: { value: new THREE.Vector2(1408, 768) },
       uPointer: { value: new THREE.Vector2(0.5, 0.5) },
       uPointerActive: { value: 0.0 },
       uTime: { value: 0.0 },
@@ -210,7 +210,7 @@ export function HeroCanvas({
     };
 
     const loader = new THREE.TextureLoader();
-    const texture = loader.load("/images/hero-mask-relic.jpg", (loaded) => {
+    const texture = loader.load("/images/hero-chrome-hardware.jpg", (loaded) => {
       const img = loaded.image as HTMLImageElement | undefined;
       if (img?.naturalWidth && img?.naturalHeight) {
         uniforms.uImageSize.value.set(img.naturalWidth, img.naturalHeight);
@@ -384,7 +384,7 @@ export function HeroCanvas({
         className={`pointer-events-none absolute inset-0 bg-contain bg-center bg-no-repeat transition-opacity duration-500 ${
           webglReady ? "opacity-0" : "opacity-90"
         } ${xrayMode ? "invert contrast-125" : ""}`}
-        style={{ backgroundImage: "url('/images/hero-mask-relic.jpg')" }}
+        style={{ backgroundImage: "url('/images/hero-chrome-hardware.jpg')" }}
       />
     </div>
   );
