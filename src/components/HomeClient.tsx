@@ -26,10 +26,10 @@ gsap.registerPlugin(ScrollTrigger);
 const LAB_SLOTS = [
   {
     code: "LAB—01",
-    title: "GLSL Topographic Telemetry",
-    stack: "THREE.JS / GLSL / REACT",
+    title: "3D Liquid Chrome Artifact",
+    stack: "THREE.JS / GLSL / WEBGL",
     status: "LIVE IN HERO",
-    note: "Custom simplex noise contour field with pointer-reactive laser scanlines and offscreen pause.",
+    note: "Real-time 3D sculpted oxidized-silver monolith with custom simplex displacement, orbital rings, and pointer-reactive lighting.",
   },
   {
     code: "LAB—02",
@@ -232,22 +232,32 @@ export function HomeClient() {
             <div className="relative min-h-[360px] overflow-hidden bg-[var(--bg)] lg:col-span-5 lg:min-h-full">
               <HeroCanvas onTelemetry={handleTelemetry} />
 
-              {/* Corner Crop Marks & HUD */}
-              <div className="pointer-events-none relative z-10 flex h-full flex-col justify-between p-5 font-mono text-[10px] uppercase tracking-[0.16em]">
+              {/* Corner Crop Marks & Editorial Artifact Callouts */}
+              <div className="pointer-events-none relative z-10 flex h-full flex-col justify-between p-5 font-mono text-[10px] uppercase tracking-[0.18em]">
                 <div className="flex items-start justify-between text-[var(--ink-muted)]">
-                  <span className="border border-[var(--line)] bg-[var(--bg)]/80 px-2 py-1 backdrop-blur-sm">
-                    + FIELD.01 // GLSL
+                  <span className="border border-[var(--line)] bg-[var(--bg)]/80 px-2.5 py-1 backdrop-blur-sm">
+                    + ARTIFACT.01 // LIQUID CHROME
                   </span>
-                  <span className="border border-[var(--line)] bg-[var(--bg)]/80 px-2 py-1 text-[var(--ink)] backdrop-blur-sm">
+                  <span className="border border-[var(--line)] bg-[var(--bg)]/80 px-2.5 py-1 text-[var(--ink)] backdrop-blur-sm">
                     X:{coords.x} · Y:{coords.y}
                   </span>
                 </div>
 
+                {/* Mid-frame callout pin inspired by "Reality. By Design." */}
+                <div className="hidden items-center justify-end pr-2 sm:flex">
+                  <div className="flex items-center gap-2">
+                    <span className="h-px w-10 bg-[var(--line-strong)]" />
+                    <span className="border border-[var(--line-strong)] bg-[var(--bg)]/85 px-2.5 py-1 text-[9px] text-[var(--accent)] backdrop-blur-sm">
+                      OXIDIZED SILVER · LIVE 3D
+                    </span>
+                  </div>
+                </div>
+
                 <div className="flex items-end justify-between text-[var(--ink-muted)]">
-                  <span className="border border-[var(--line)] bg-[var(--bg)]/80 px-2 py-1 backdrop-blur-sm">
-                    POINTER-REACTIVE TOPOGRAPHY
+                  <span className="border border-[var(--line)] bg-[var(--bg)]/80 px-2.5 py-1 backdrop-blur-sm">
+                    THREE.JS // CUSTOM GLSL SHADER
                   </span>
-                  <span className="border border-[var(--accent)]/60 bg-[var(--bg)]/80 px-2 py-1 text-[var(--accent)] backdrop-blur-sm">
+                  <span className="border border-[var(--line-strong)] bg-[var(--bg)]/80 px-2.5 py-1 text-[var(--accent)] backdrop-blur-sm">
                     60HZ
                   </span>
                 </div>
@@ -608,10 +618,10 @@ export function HomeClient() {
             <div data-reveal className="flex flex-col justify-between lg:col-span-7">
               <div className="space-y-5 border-b border-[var(--line)] p-6 sm:p-10 lg:p-12">
                 <p className="text-base leading-relaxed text-[var(--ink)] sm:text-lg">
-                  After two years in a Computer Science degree (BUT
-                  Informatique), I shifted to building real software
-                  independently — learning fastest by shipping concrete tools
-                  from scratch and sweating every detail.
+                  Trained in computer science fundamentals, driven by building
+                  real software from scratch. I learn fastest at the edge of a
+                  hard problem — shipping tools that run clean, fast, and hold
+                  up under scrutiny.
                 </p>
                 <p className="text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
                   My background mixes CS fundamentals with high-volume
