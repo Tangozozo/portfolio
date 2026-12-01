@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { modulateAmbient, playImpulse } from "@/lib/sound";
 
-export type ImageEffect = "relight" | "bleed" | "dither" | "mercury";
+export type ImageEffect = "relight" | "scan" | "dither" | "mercury";
 
 export interface RenderTelemetry {
   fps: number;
@@ -30,7 +30,8 @@ const COMMON = /* glsl */ `
   uniform float uTime;
   uniform float uClick;
   uniform vec2 uClickPos;
-  uniform float uBleed;
+  uniform float uFocusX;
+  uniform float uZoom;
   varying vec2 vUv;
 
   vec2 aspectV() { return vec2(uRes.x / max(uRes.y, 1.0), 1.0); }
@@ -40,7 +41,10 @@ const COMMON = /* glsl */ `
     float i = uImg.x / max(uImg.y, 1.0);
     vec2 sc = vec2(1.0);
     if (s > i) sc.y = i / s; else sc.x = s / i;
-    return (uv - 0.5) * sc + 0.5;
+    sc /= uZoom;
+    float cx = mix(sc.x * 0.5, 1.0 - sc.x * 0.5, uFocusX);
+    float cy = uZoom < 1.0 ? sc.y * 0.5 : 0.5;
+    return vec2((uv.x - 0.5) * sc.x + cx, (uv.y - 0.5) * sc.y + cy);
   }
 
   float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
@@ -87,37 +91,35 @@ const RELIGHT = /* glsl */ `
   }
 `;
 
-// 02 — Forged thorns: dried blood seeps along the metal edges and drips down from the cursor
-const BLEED = /* glsl */ `
+// 02 — Laser scan: crisp silver edge-highlight band tracking the cursor + click sweep
+const SCAN = /* glsl */ `
   void main() {
     vec2 uv = cover(vUv);
-    vec2 px = 1.4 / uImg;
+    vec2 px = 1.5 / uImg;
     vec3 base = texture2D(uTex, uv).rgb;
-    float h = luma(base);
     float gx = luma(texture2D(uTex, uv + vec2(px.x, 0.0)).rgb) - luma(texture2D(uTex, uv - vec2(px.x, 0.0)).rgb);
     float gy = luma(texture2D(uTex, uv + vec2(0.0, px.y)).rgb) - luma(texture2D(uTex, uv - vec2(0.0, px.y)).rgb);
-    float edge = clamp(length(vec2(gx, gy)) * 3.0, 0.0, 1.0);
+    float edge = clamp(length(vec2(gx, gy)) * 3.4, 0.0, 1.0);
 
-    vec2 d = (vUv - uPointer) * aspectV();
-    float colN = noise(vec2(vUv.x * 55.0, 0.0)) * 0.65 + noise(vec2(vUv.x * 160.0, 7.0)) * 0.35;
-    float below = max(-d.y, 0.0);
-    float dripLen = colN * 0.6 * uBleed;
-    float drip = smoothstep(dripLen, dripLen - 0.06, below)
-               * smoothstep(0.05 + colN * 0.06, 0.0, abs(d.x)) * step(d.y, 0.02);
-    float pool = smoothstep(0.24 * uBleed + 0.03, 0.0, length(d) + (noise(vUv * 30.0) - 0.5) * 0.05);
-    float blood = clamp(max(pool * (0.35 + edge * 1.8), drip * (0.55 + h)) * uActive * 1.15, 0.0, 1.0);
+    float dy = abs(vUv.y - uPointer.y);
+    float band = exp(-dy * 14.0) * uActive;
+    float beam = exp(-dy * 90.0) * uActive;
 
-    // Click: spatter that dries and fades
-    vec2 cd = (vUv - uClickPos) * aspectV();
-    float spat = step(0.8, noise(vUv * 95.0 + uClickPos * 40.0))
-               * smoothstep(0.38, 0.0, length(cd)) * smoothstep(0.0, 0.08, uClick) * exp(-uClick * 0.55);
-    blood = max(blood, spat);
+    // Click: horizontal sonar sweep from click position
+    float sweepD = abs(length((vUv - uClickPos) * aspectV()) - uClick * 0.55);
+    float sweep = exp(-sweepD * 32.0) * exp(-uClick * 1.1) * step(0.0, uClick);
 
-    vec3 gray = vec3(h) * 0.85;
-    vec3 col = mix(base, gray, 0.25 * uActive);
-    vec3 stain = base * vec3(1.15, 0.12, 0.16) + BLOOD * 0.6;
-    col = mix(col, stain, blood);
-    col += vec3(1.0, 0.7, 0.7) * pow(h, 6.0) * blood * 0.5; // wet gloss
+    float shift = (band * 0.004 + sweep * 0.008);
+    vec3 split = vec3(
+      texture2D(uTex, uv + vec2(shift, 0.0)).r,
+      base.g,
+      texture2D(uTex, uv - vec2(shift, 0.0)).b
+    );
+
+    float energy = clamp(band + sweep, 0.0, 1.0);
+    vec3 col = mix(base, split * 0.72 + SILVER * edge * 1.15, energy * 0.85);
+    col += SILVER * (beam * 0.45 + sweep * 0.65);
+    col += BONE * edge * sweep * 0.5;
 
     gl_FragColor = vec4(col + grain(), 1.0);
   }
@@ -185,7 +187,7 @@ const MERCURY = /* glsl */ `
 
 const EFFECTS: Record<ImageEffect, string> = {
   relight: RELIGHT,
-  bleed: BLEED,
+  scan: SCAN,
   dither: DITHER,
   mercury: MERCURY,
 };
@@ -193,7 +195,7 @@ const EFFECTS: Record<ImageEffect, string> = {
 // Seconds of animation each click/burst keeps alive before going idle
 const CLICK_LIFE: Record<ImageEffect, number> = {
   relight: 0.8,
-  bleed: 5,
+  scan: 2.6,
   dither: 4,
   mercury: 3,
 };
@@ -201,6 +203,8 @@ const CLICK_LIFE: Record<ImageEffect, number> = {
 interface ReactiveImageProps {
   src: string;
   effect: ImageEffect;
+  focusX?: number;
+  zoom?: number;
   trigger?: number;
   burstOnEnter?: boolean;
   onTelemetry?: (data: RenderTelemetry) => void;
@@ -213,6 +217,8 @@ interface ReactiveImageProps {
 export function ReactiveImage({
   src,
   effect,
+  focusX = 0.5,
+  zoom = 1,
   trigger = 0,
   burstOnEnter = false,
   onTelemetry,
@@ -263,7 +269,8 @@ export function ReactiveImage({
       uTime: { value: 0 },
       uClick: { value: 99 },
       uClickPos: { value: new THREE.Vector2(0.5, 0.5) },
-      uBleed: { value: 0 },
+      uFocusX: { value: focusX },
+      uZoom: { value: zoom },
     };
 
     const geometry = new THREE.PlaneGeometry(2, 2);
@@ -291,7 +298,6 @@ export function ReactiveImage({
     const target = new THREE.Vector2(0.5, 0.5);
     let targetActive = 0;
     let clickT = 99;
-    let bleed = 0;
     let visible = true;
     let lost = false;
     let raf = 0;
@@ -384,7 +390,7 @@ export function ReactiveImage({
 
       const active = uniforms.uActive.value;
       const animating =
-        needsFrame || targetActive > 0 || active > 0.003 || clickT < life || bleed > 0.003;
+        needsFrame || targetActive > 0 || active > 0.003 || clickT < life;
       if (!animating) return;
       needsFrame = false;
 
@@ -393,8 +399,6 @@ export function ReactiveImage({
       uniforms.uActive.value += (targetActive - active) * 0.09;
       if (clickT < life) clickT += dt;
       uniforms.uClick.value = clickT < life ? clickT : 99;
-      bleed = Math.min(Math.max(bleed + (targetActive ? dt * 0.38 : -dt * 0.5), 0), 1);
-      uniforms.uBleed.value = bleed;
 
       renderer.render(scene, camera);
       frames++;
@@ -417,7 +421,7 @@ export function ReactiveImage({
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [src, effect, burstOnEnter]);
+  }, [src, effect, focusX, zoom, burstOnEnter]);
 
   return (
     <div

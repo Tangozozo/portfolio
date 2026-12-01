@@ -48,7 +48,7 @@ export const PROJECTS: Project[] = [
       "A fast, structured web encyclopedia pairing a Python data-preparation pipeline with a clean HTML, CSS, and vanilla JavaScript interface.",
     image: "/images/ghoul-dex-thorns.jpg",
     imageAlt: "Forged oxidized sterling silver thorns sculpture representing Ghoul Dex",
-    effect: "bleed",
+    effect: "relight",
     stack: ["HTML", "JavaScript", "Python", "CSS"],
     languages: [
       { name: "HTML", percent: 67.2, color: "#ECEAE4" },
@@ -85,9 +85,9 @@ export const PROJECTS: Project[] = [
     category: "Real-Time Tooling · Automation",
     summary:
       "A low-latency live monitoring utility that watches newly published marketplace listings, filters noise in real time, and surfaces exact matches seconds after posting.",
-    image: "/images/vinted-xray-lily.jpg",
-    imageAlt: "Translucent X-ray dark lily radiography representing Vinted Live Monitor",
-    effect: "dither",
+    image: "/images/vinted-monitor-mono.jpg",
+    imageAlt: "Brutalist metallic prism and laser beam representing Vinted Live Monitor",
+    effect: "scan",
     stack: ["Python", "HTTP Polling", "Real-Time Filtering", "Automation"],
     caseStudy: {
       overview:

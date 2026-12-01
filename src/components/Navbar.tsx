@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
-  Contrast,
   Menu,
   Terminal,
   Volume2,
@@ -24,7 +23,6 @@ const NAV_LINKS = [
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [clock, setClock] = useState("00:00:00");
-  const [xerox, setXerox] = useState(false);
   const [sfx, setSfx] = useState(false);
 
   useEffect(() => {
@@ -44,13 +42,6 @@ export function Navbar() {
     const id = window.setInterval(updateClock, 1000);
     return () => window.clearInterval(id);
   }, []);
-
-  const toggleXerox = () => {
-    const next = !xerox;
-    setXerox(next);
-    document.documentElement.classList.toggle("xerox-mode", next);
-    playMetalClick();
-  };
 
   const toggleSfx = () => {
     const next = !sfx;
@@ -105,23 +96,8 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Right: XEROX, SFX, CLI, GitHub */}
+        {/* Right: SFX, CLI, GitHub */}
         <div className="hidden items-center gap-2 md:flex">
-          <button
-            type="button"
-            onClick={toggleXerox}
-            aria-pressed={xerox}
-            title="Toggle 1-bit Xerox print filter"
-            className={`btn-tactile inline-flex items-center gap-1.5 border px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] ${
-              xerox
-                ? "border-[var(--ink)] bg-[var(--ink)] text-[#020203]"
-                : "border-[var(--line)] text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
-            }`}
-          >
-            <Contrast className="h-3 w-3" aria-hidden="true" />
-            <span>XEROX</span>
-          </button>
-
           <button
             type="button"
             onClick={toggleSfx}
@@ -167,19 +143,6 @@ export function Navbar() {
 
         {/* Mobile triggers */}
         <div className="flex items-center gap-1.5 md:hidden">
-          <button
-            type="button"
-            onClick={toggleXerox}
-            aria-label="Toggle Xerox mode"
-            aria-pressed={xerox}
-            className={`btn-tactile inline-flex h-9 w-9 items-center justify-center border ${
-              xerox
-                ? "border-[var(--ink)] bg-[var(--ink)] text-[#020203]"
-                : "border-[var(--line)] text-[var(--ink-muted)]"
-            }`}
-          >
-            <Contrast className="h-4 w-4" />
-          </button>
           <button
             type="button"
             onClick={toggleSfx}

@@ -42,7 +42,7 @@ const LAB_SLOTS = [
     title: "Per-Image GLSL Reaction Engine",
     stack: "THREE.JS / GLSL / RENDER-ON-DEMAND",
     status: "LIVE IN HERO",
-    note: "Every artwork has its own shader: photo relighting from rebuilt normals, blood bleed along Sobel edges, 1-bit xerox dither, mercury refraction. 0 draw calls when idle.",
+    note: "Every artwork has its own shader: photo relighting from rebuilt normals, laser Sobel edge scan, 1-bit xerox dither, mercury refraction. 0 draw calls when idle.",
   },
   {
     code: "LAB—02",
