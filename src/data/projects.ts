@@ -1,3 +1,5 @@
+import type { ImageEffect } from "@/components/ReactiveImage";
+
 export interface LanguageStat {
   name: string;
   percent: number;
@@ -15,6 +17,7 @@ export interface Project {
   summary: string;
   image: string;
   imageAlt: string;
+  effect: ImageEffect;
   stack: string[];
   languages?: LanguageStat[];
   repoUrl?: string;
@@ -45,6 +48,7 @@ export const PROJECTS: Project[] = [
       "A fast, structured web encyclopedia pairing a Python data-preparation pipeline with a clean HTML, CSS, and vanilla JavaScript interface.",
     image: "/images/ghoul-dex-thorns.jpg",
     imageAlt: "Forged oxidized sterling silver thorns sculpture representing Ghoul Dex",
+    effect: "bleed",
     stack: ["HTML", "JavaScript", "Python", "CSS"],
     languages: [
       { name: "HTML", percent: 67.2, color: "#ECEAE4" },
@@ -83,6 +87,7 @@ export const PROJECTS: Project[] = [
       "A low-latency live monitoring utility that watches newly published marketplace listings, filters noise in real time, and surfaces exact matches seconds after posting.",
     image: "/images/vinted-xray-lily.jpg",
     imageAlt: "Translucent X-ray dark lily radiography representing Vinted Live Monitor",
+    effect: "dither",
     stack: ["Python", "HTTP Polling", "Real-Time Filtering", "Automation"],
     caseStudy: {
       overview:
@@ -115,6 +120,7 @@ export const PROJECTS: Project[] = [
       "This site: a performance-conscious creative engineering showcase pairing a pointer-reactive Three.js GLSL topographic shader with Lenis smooth scroll and GSAP ScrollTrigger.",
     image: "/images/portfolio-mono.jpg",
     imageAlt: "Sculptural liquid dark mercury and oxidized silver topographic wave",
+    effect: "mercury",
     stack: ["Next.js", "TypeScript", "Three.js / GLSL", "GSAP", "Lenis", "Tailwind CSS"],
     caseStudy: {
       overview:
@@ -132,6 +138,84 @@ export const PROJECTS: Project[] = [
       learnings: [
         "Restraint makes motion feel expensive: one purposeful WebGL hero and crisp ease-out transitions beat cluttered animations.",
         "Designing for keyboard focus, reduced motion, and mobile viewports from day one keeps the UI solid everywhere.",
+      ],
+    },
+  },
+  {
+    slug: "ossuary",
+    index: "04",
+    title: "OSSUARY",
+    subtitle: "Dark archive clothing store built with PHP, SQLite & atomic checkout",
+    year: "2026",
+    status: "Live",
+    category: "Full-Stack E-Commerce · PHP & SQLite",
+    summary:
+      "A fictional dark archive fashion storefront featuring category and season filters, session cart, SQL-transaction stock management, and a hardened admin back-office.",
+    image: "/images/ossuary-archive.jpg",
+    imageAlt: "Translucent smoked obsidian shards and suspended liquid chrome spheres representing OSSUARY",
+    effect: "mercury",
+    stack: ["PHP", "SQLite", "PDO", "CSS", "Security"],
+    languages: [
+      { name: "PHP", percent: 75.3, color: "#ECEAE4" },
+      { name: "CSS", percent: 24.7, color: "#8A8884" },
+    ],
+    repoUrl: "https://github.com/Tangozozo/OSSUARY",
+    liveUrl: "https://tangozozo.github.io/OSSUARY/",
+    caseStudy: {
+      overview:
+        "OSSUARY is a full-stack e-commerce portfolio project built for BUT Informatique, modeling an archive clothing label with a dark editorial storefront, customer checkout flow, and complete inventory administration.",
+      challenge:
+        "Preventing race conditions and overselling on limited-stock items while hardening every endpoint and form against SQL injection, XSS, CSRF, and unsafe file uploads without relying on a framework.",
+      solution:
+        "Structured a clean PHP 8 + SQLite (PDO) architecture where checkout wraps stock decrements inside atomic SQL transactions, paired with prepared statements, CSRF tokens, password_hash authentication, and server-side MIME validation for product uploads.",
+      architecture: [
+        "Relational SQLite schema linking products, orders, order_items, and admin users via PDO",
+        "Atomic SQL transaction checkout that verifies and decrements inventory without overselling",
+        "Hardened back-office supporting product creation, MIME-checked image uploads, stock edits, and order tracking",
+        "Security baseline across all routes: prepared statements, htmlspecialchars output escaping, CSRF tokens, and whitelisted sort keys",
+      ],
+      learnings: [
+        "Implementing authentication, CSRF protection, and transactional stock updates from scratch builds real intuition for what web frameworks abstract away.",
+        "Keeping database access isolated in a small PDO layer makes migrating from SQLite to MySQL straightforward.",
+      ],
+    },
+  },
+  {
+    slug: "puissance-4-ia",
+    index: "05",
+    title: "Puissance 4 IA",
+    subtitle: "Connect Four with 3-tier Minimax / Alpha-Beta AI (Web & Java Swing)",
+    year: "2026",
+    status: "Live",
+    category: "Game AI · Algorithms",
+    summary:
+      "Playable Connect Four in the browser alongside a Java Swing desktop version, featuring a three-tier AI opponent scaling from random moves to depth-6 Minimax with alpha-beta pruning.",
+    image: "/images/hero-chrome-hardware.jpg",
+    imageAlt: "Precision dark chrome hardware representing Puissance 4 IA",
+    effect: "relight",
+    stack: ["Java", "Swing", "HTML / JS", "Minimax", "Alpha-Beta Pruning"],
+    languages: [
+      { name: "Java", percent: 58.3, color: "#ECEAE4" },
+      { name: "HTML", percent: 41.7, color: "#C9BDA8" },
+    ],
+    repoUrl: "https://github.com/Tangozozo/puissance-4-ia",
+    liveUrl: "https://tangozozo.github.io/puissance-4-ia/",
+    caseStudy: {
+      overview:
+        "A dual-target Connect Four implementation offering instant browser play and a native Java Swing desktop client, designed to demonstrate adversarial search algorithms in an interactive format.",
+      challenge:
+        "Evaluating deep game trees quickly enough to keep turns responsive while making the AI play strategically rather than just reacting one move ahead.",
+      solution:
+        "Modeled the 6×7 board as a lightweight matrix and built three progressive AI tiers—random baseline, depth-4 Minimax, and depth-6 Minimax with alpha-beta pruning—guided by a heuristic scoring four-in-a-row threats, center control, and opponent blocks.",
+      architecture: [
+        "Compact 6×7 matrix board state with fast win-detection and column-drop mechanics",
+        "Three AI difficulty levels: random moves, depth-4 Minimax, and depth-6 alpha-beta pruned Minimax",
+        "Custom heuristic evaluation weighting immediate threats, center-column dominance, and defensive blocking",
+        "Dual delivery: standalone Java Swing desktop application and GitHub Pages browser edition",
+      ],
+      learnings: [
+        "Alpha-beta pruning dramatically cuts explored branches, enabling 6-ply lookahead with near-instant move times.",
+        "A clear heuristic function matters as much as search depth—prioritizing center control immediately elevates play quality.",
       ],
     },
   },

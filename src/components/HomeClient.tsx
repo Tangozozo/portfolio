@@ -19,9 +19,10 @@ import {
 import {
   HeroCanvas,
   type HeroMode,
-  type ParticleTelemetry,
+  type RenderTelemetry,
 } from "@/components/HeroCanvas";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
+import { ReactiveImage } from "@/components/ReactiveImage";
 import { SpecTicketPrinter } from "@/components/SpecTicketPrinter";
 import { CAPABILITIES, INTERESTS, JOURNEY, PROFILE } from "@/data/profile";
 import { PROJECTS } from "@/data/projects";
@@ -29,20 +30,19 @@ import { playImpulse, playMetalClick } from "@/lib/sound";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const MORPH_PRESETS: Array<{ id: HeroMode; label: string }> = [
-  { id: 0, label: "01 CHROME" },
-  { id: 1, label: "02 THORNS" },
-  { id: 2, label: "03 X-RAY" },
-  { id: 3, label: "04 CLOTH" },
+const MORPH_PRESETS: Array<{ id: HeroMode; label: string; fx: string; hint: string }> = [
+  { id: 0, label: "01 X-RAY", fx: "XEROX.DITHER", hint: "HOVER TO PHOTOCOPY · CLICK PRINT" },
+  { id: 1, label: "02 CHROME", fx: "RELIGHT.SPEC", hint: "CURSOR = STUDIO LIGHT · CLICK FLASH" },
+  { id: 2, label: "03 CLOTH", fx: "CLOTH.SIM", hint: "PRESS THE LEATHER · CLICK WHIP" },
 ];
 
 const LAB_SLOTS = [
   {
     code: "LAB—01",
-    title: "GPU Particle Field Engine",
-    stack: "THREE.JS / GLSL / 1 DRAW CALL",
+    title: "Per-Image GLSL Reaction Engine",
+    stack: "THREE.JS / GLSL / RENDER-ON-DEMAND",
     status: "LIVE IN HERO",
-    note: "Single-buffer GPU particle simulation sampling raw chrome hardware into ~15K interactive 3D points at locked 60fps.",
+    note: "Every artwork has its own shader: photo relighting from rebuilt normals, blood bleed along Sobel edges, 1-bit xerox dither, mercury refraction. 0 draw calls when idle.",
   },
   {
     code: "LAB—02",
@@ -63,15 +63,15 @@ const LAB_SLOTS = [
 export function HomeClient() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [activeShape, setActiveShape] = useState<HeroMode>(0);
-  const [telemetry, setTelemetry] = useState<ParticleTelemetry>({
-    fps: 60,
-    frameMs: "16.6",
-    particles: 15552,
-    modeLabel: "GPU.MORPH",
+  const [telemetry, setTelemetry] = useState<RenderTelemetry>({
+    fps: 0,
+    frameMs: "0.0",
+    idle: true,
   });
   const [shockTrigger, setShockTrigger] = useState(0);
+  const activePreset = MORPH_PRESETS[activeShape];
 
-  const handleTelemetry = useCallback((data: ParticleTelemetry) => {
+  const handleTelemetry = useCallback((data: RenderTelemetry) => {
     setTelemetry(data);
   }, []);
 
@@ -271,14 +271,23 @@ export function HomeClient() {
               <div className="pointer-events-none relative z-10 flex h-full flex-col justify-between p-5 font-mono text-[10px] uppercase tracking-[0.15em]">
                 <div className="flex flex-wrap items-start justify-between gap-2 text-[var(--ink-muted)]">
                   <span className="border border-[var(--line)] bg-[var(--bg)]/85 px-2.5 py-1 backdrop-blur-sm">
-                    + {telemetry.modeLabel} // {telemetry.particles.toLocaleString()}{" "}
-                    {activeShape === 3 ? "VTX" : "PTS"} · 1 DRAW
+                    + {activePreset.fx} // GLSL · 1 DRAW
                   </span>
                   <span className="border border-[var(--line-strong)] bg-[var(--bg)]/85 px-2.5 py-1 text-[var(--ink)] backdrop-blur-sm">
-                    <span className="mr-1.5 inline-block h-1.5 w-1.5 bg-[var(--blood)] align-middle" />
-                    {telemetry.fps} FPS · {telemetry.frameMs}MS
+                    <span
+                      className={`mr-1.5 inline-block h-1.5 w-1.5 align-middle ${
+                        telemetry.idle ? "bg-[var(--ink-muted)]" : "bg-[var(--blood)]"
+                      }`}
+                    />
+                    {telemetry.idle
+                      ? "IDLE · 0 DRAWS"
+                      : `${telemetry.fps} FPS · ${telemetry.frameMs}MS`}
                   </span>
                 </div>
+
+                <p className="self-start border border-[var(--line)] bg-[var(--bg)]/85 px-2.5 py-1 text-[var(--ink-muted)] backdrop-blur-sm">
+                  {activePreset.hint}
+                </p>
 
                 <div className="flex flex-wrap items-end justify-between gap-2 text-[var(--ink-muted)]">
                   <div
@@ -312,7 +321,7 @@ export function HomeClient() {
                     className="pointer-events-auto btn-tactile inline-flex items-center gap-1.5 border border-[var(--line-strong)] bg-[var(--bg)]/85 px-2.5 py-1 text-[var(--accent)] backdrop-blur-sm hover:border-[var(--ink)] hover:text-[var(--ink)]"
                   >
                     <Zap className="h-3 w-3 text-[var(--blood)]" aria-hidden="true" />
-                    <span>IMPULSE</span>
+                    <span>TRIGGER</span>
                   </button>
                 </div>
               </div>
@@ -458,9 +467,11 @@ export function HomeClient() {
                     className="object-cover opacity-90 transition-all duration-500 ease-out group-hover:scale-[1.03] group-hover:opacity-100"
                     priority={idx === 0}
                   />
+                  {/* Each plate reacts with its own shader; burst on hover-in, click still opens the dossier */}
+                  <ReactiveImage src={project.image} effect={project.effect} burstOnEnter />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030304]/70 via-transparent to-[#030304]/25" />
-                  <span className="absolute right-4 bottom-4 border border-[var(--line-strong)] bg-[#030304]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--ink)]">
-                    FIG.{project.index}
+                  <span className="pointer-events-none absolute right-4 bottom-4 border border-[var(--line-strong)] bg-[#030304]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--ink)]">
+                    FIG.{project.index} // {project.effect}
                   </span>
                 </Link>
               </article>
