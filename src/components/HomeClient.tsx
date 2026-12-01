@@ -285,44 +285,46 @@ export function HomeClient() {
                   </span>
                 </div>
 
-                <p className="self-start border border-[var(--line)] bg-[var(--bg)]/85 px-2.5 py-1 text-[var(--ink-muted)] backdrop-blur-sm">
-                  {activePreset.hint}
-                </p>
+                <div className="flex flex-col gap-2">
+                  <p className="self-start border border-[var(--line)] bg-[var(--bg)]/85 px-2.5 py-1 text-[var(--ink-muted)] backdrop-blur-sm">
+                    {activePreset.hint}
+                  </p>
 
-                <div className="flex flex-wrap items-end justify-between gap-2 text-[var(--ink-muted)]">
-                  <div
-                    role="group"
-                    aria-label="Morph target artwork"
-                    className="pointer-events-auto flex items-center gap-1"
-                  >
-                    {MORPH_PRESETS.map((preset) => {
-                      const isActive = activeShape === preset.id;
-                      return (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          onClick={() => selectShape(preset.id)}
-                          aria-pressed={isActive}
-                          className={`btn-tactile border px-2 py-1 backdrop-blur-sm ${
-                            isActive
-                              ? "border-[var(--ink)] bg-[var(--ink)] text-[#020203]"
-                              : "border-[var(--line)] bg-[var(--bg)]/85 text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
-                          }`}
-                        >
-                          {preset.label}
-                        </button>
-                      );
-                    })}
+                  <div className="flex flex-wrap items-end justify-between gap-2 text-[var(--ink-muted)]">
+                    <div
+                      role="group"
+                      aria-label="Morph target artwork"
+                      className="pointer-events-auto flex items-center gap-1"
+                    >
+                      {MORPH_PRESETS.map((preset) => {
+                        const isActive = activeShape === preset.id;
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() => selectShape(preset.id)}
+                            aria-pressed={isActive}
+                            className={`btn-tactile border px-2 py-1 backdrop-blur-sm ${
+                              isActive
+                                ? "border-[var(--ink)] bg-[var(--ink)] text-[#020203]"
+                                : "border-[var(--line)] bg-[var(--bg)]/85 text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={triggerImpulse}
+                      className="pointer-events-auto btn-tactile inline-flex items-center gap-1.5 border border-[var(--line-strong)] bg-[var(--bg)]/85 px-2.5 py-1 text-[var(--accent)] backdrop-blur-sm hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                    >
+                      <Zap className="h-3 w-3 text-[var(--blood)]" aria-hidden="true" />
+                      <span>TRIGGER</span>
+                    </button>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={triggerImpulse}
-                    className="pointer-events-auto btn-tactile inline-flex items-center gap-1.5 border border-[var(--line-strong)] bg-[var(--bg)]/85 px-2.5 py-1 text-[var(--accent)] backdrop-blur-sm hover:border-[var(--ink)] hover:text-[var(--ink)]"
-                  >
-                    <Zap className="h-3 w-3 text-[var(--blood)]" aria-hidden="true" />
-                    <span>TRIGGER</span>
-                  </button>
                 </div>
               </div>
             </div>

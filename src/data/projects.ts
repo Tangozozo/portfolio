@@ -1,5 +1,7 @@
 import type { ImageEffect } from "@/components/ReactiveImage";
 
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export interface LanguageStat {
   name: string;
   percent: number;
@@ -46,7 +48,7 @@ export const PROJECTS: Project[] = [
     category: "Web Application · Data Pipeline",
     summary:
       "A fast, structured web encyclopedia pairing a Python data-preparation pipeline with a clean HTML, CSS, and vanilla JavaScript interface.",
-    image: "/images/ghoul-dex-thorns.jpg",
+    image: `${BASE}/images/ghoul-dex-thorns.jpg`,
     imageAlt: "Forged oxidized sterling silver thorns sculpture representing Ghoul Dex",
     effect: "relight",
     stack: ["HTML", "JavaScript", "Python", "CSS"],
@@ -85,7 +87,7 @@ export const PROJECTS: Project[] = [
     category: "Real-Time Tooling · Automation",
     summary:
       "A low-latency live monitoring utility that watches newly published marketplace listings, filters noise in real time, and surfaces exact matches seconds after posting.",
-    image: "/images/vinted-monitor-mono.jpg",
+    image: `${BASE}/images/vinted-monitor-mono.jpg`,
     imageAlt: "Brutalist metallic prism and laser beam representing Vinted Live Monitor",
     effect: "scan",
     stack: ["Python", "HTTP Polling", "Real-Time Filtering", "Automation"],
@@ -118,7 +120,7 @@ export const PROJECTS: Project[] = [
     category: "Creative Engineering · WebGL",
     summary:
       "This site: a performance-conscious creative engineering showcase pairing a pointer-reactive Three.js GLSL topographic shader with Lenis smooth scroll and GSAP ScrollTrigger.",
-    image: "/images/portfolio-mono.jpg",
+    image: `${BASE}/images/portfolio-mono.jpg`,
     imageAlt: "Sculptural liquid dark mercury and oxidized silver topographic wave",
     effect: "mercury",
     stack: ["Next.js", "TypeScript", "Three.js / GLSL", "GSAP", "Lenis", "Tailwind CSS"],
@@ -151,7 +153,7 @@ export const PROJECTS: Project[] = [
     category: "Full-Stack E-Commerce · PHP & SQLite",
     summary:
       "A fictional dark archive fashion storefront featuring category and season filters, session cart, SQL-transaction stock management, and a hardened admin back-office.",
-    image: "/images/ossuary-archive.jpg",
+    image: `${BASE}/images/ossuary-archive.jpg`,
     imageAlt: "Translucent smoked obsidian shards and suspended liquid chrome spheres representing OSSUARY",
     effect: "mercury",
     stack: ["PHP", "SQLite", "PDO", "CSS", "Security"],
@@ -190,7 +192,7 @@ export const PROJECTS: Project[] = [
     category: "Game AI · Algorithms",
     summary:
       "Playable Connect Four in the browser alongside a Java Swing desktop version, featuring a three-tier AI opponent scaling from random moves to depth-6 Minimax with alpha-beta pruning.",
-    image: "/images/hero-chrome-hardware.jpg",
+    image: `${BASE}/images/hero-chrome-hardware.jpg`,
     imageAlt: "Precision dark chrome hardware representing Puissance 4 IA",
     effect: "relight",
     stack: ["Java", "Swing", "HTML / JS", "Minimax", "Alpha-Beta Pruning"],

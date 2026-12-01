@@ -10,9 +10,11 @@ import {
 export type HeroMode = 0 | 1 | 2;
 export type { RenderTelemetry };
 
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 const HERO_LAYERS: Array<{ src: string; effect: ImageEffect; focusX?: number; zoom?: number }> = [
-  { src: "/images/vinted-xray-lily.jpg", effect: "dither", focusX: 0.82, zoom: 0.72 },
-  { src: "/images/hero-chrome-hardware.jpg", effect: "relight", focusX: 0.5, zoom: 1 },
+  { src: `${BASE}/images/vinted-xray-lily.jpg`, effect: "dither", focusX: 0.82, zoom: 0.72 },
+  { src: `${BASE}/images/hero-chrome-hardware.jpg`, effect: "relight", focusX: 0.5, zoom: 1 },
 ];
 
 interface HeroCanvasProps {
