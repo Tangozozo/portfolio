@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from "lucide-react";
 import { getProjectBySlug, PROJECTS } from "@/data/projects";
 import { PROFILE } from "@/data/profile";
+import { ReactiveImage } from "@/components/ReactiveImage";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -114,7 +115,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
         </header>
 
         {/* Full-bleed Cover Figure */}
-        <div className="relative aspect-[16/8.5] border-b border-[var(--line)] bg-[var(--bg)]">
+        <div className="relative aspect-[16/8.5] overflow-hidden border-b border-[var(--line)] bg-[var(--bg)]">
           <Image
             src={project.image}
             alt={project.imageAlt}
@@ -123,8 +124,9 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
             className="object-cover"
             priority
           />
-          <span className="absolute right-5 bottom-5 border border-[var(--line-strong)] bg-[#030304]/85 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--ink)]">
-            FIG.{project.index} // PRIMARY SPEC VISUAL
+          <ReactiveImage src={project.image} effect={project.effect} />
+          <span className="pointer-events-none absolute right-5 bottom-5 border border-[var(--line-strong)] bg-[#030304]/85 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--ink)]">
+            FIG.{project.index} // {project.effect} · CLICK TO PULSE
           </span>
         </div>
 

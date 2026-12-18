@@ -50,7 +50,7 @@ export const PROJECTS: Project[] = [
       "Zero-backend TypeScript/Vite PWA combining legal Pokémon shiny-rate binary patching across SM83, Thumb-1, ARM11, and AArch64 with custom test VMs and a deterministic G1–G5 randomizer.",
     image: `${BASE}/images/shinyforge-core-v1.jpg`,
     imageAlt: "Monochrome precision silicon die and metallic circuit traces representing ShinyForge",
-    effect: "scan",
+    effect: "hexgrid",
     stack: [
       "TypeScript",
       "Vite 6",
@@ -92,7 +92,7 @@ export const PROJECTS: Project[] = [
       "A zero-framework ES Modules SPA and mobile-native PWA cataloging 1,068 Monster High releases across 84 characters on Firebase Spark (€0/month), with Firestore sync, App Check, and FR/EN i18n.",
     image: `${BASE}/images/ghoul-dex-thorns.jpg`,
     imageAlt: "Forged oxidized sterling silver thorns sculpture representing Ghoul Dex",
-    effect: "relight",
+    effect: "etching",
     stack: [
       "JavaScript (ES Modules)",
       "Firebase Spark",
@@ -134,7 +134,7 @@ export const PROJECTS: Project[] = [
       "A zero-dependency native WebGL 1 procedural 3D botanical generator (7 files total) rendering 48 rare species across 14 morphological archetypes through a 2-pass pipeline and 4 GLSL post-process shaders.",
     image: `${BASE}/images/herbarium-flora-v1.jpg`,
     imageAlt: "Monochrome micro-pixel 3D botanical point-cloud specimen representing Herbarium",
-    effect: "dither",
+    effect: "contour",
     stack: [
       "JavaScript (ES Modules)",
       "WebGL 1",
@@ -207,7 +207,7 @@ export const PROJECTS: Project[] = [
       "A fictional dark archive fashion storefront featuring category and season filters, session cart, SQL-transaction stock management, and a hardened admin back-office.",
     image: `${BASE}/images/ossuary-archive.jpg`,
     imageAlt: "Translucent smoked obsidian shards and suspended liquid chrome spheres representing OSSUARY",
-    effect: "mercury",
+    effect: "prism",
     stack: ["PHP", "SQLite", "PDO", "CSS", "Security"],
     languages: [
       { name: "PHP", percent: 75.3, color: "#ECEAE4" },
@@ -246,7 +246,7 @@ export const PROJECTS: Project[] = [
       "Playable Connect Four in the browser alongside a Java Swing desktop version, featuring a three-tier AI opponent scaling from random moves to depth-6 Minimax with alpha-beta pruning.",
     image: `${BASE}/images/hero-chrome-hardware.jpg`,
     imageAlt: "Precision dark chrome hardware representing Puissance 4 IA",
-    effect: "relight",
+    effect: "grid",
     stack: ["Java", "Swing", "HTML / JS", "Minimax", "Alpha-Beta Pruning"],
     languages: [
       { name: "Java", percent: 58.3, color: "#ECEAE4" },

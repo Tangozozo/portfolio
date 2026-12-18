@@ -4,7 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { modulateAmbient, playImpulse } from "@/lib/sound";
 
-export type ImageEffect = "relight" | "scan" | "dither" | "mercury";
+export type ImageEffect =
+  | "relight"
+  | "scan"
+  | "dither"
+  | "mercury"
+  | "hexgrid"
+  | "etching"
+  | "contour"
+  | "prism"
+  | "grid";
 
 export interface RenderTelemetry {
   fps: number;
@@ -185,11 +194,275 @@ const MERCURY = /* glsl */ `
   }
 `;
 
+// 05 — Hexgrid silicon die: hexagonal micro-cells, bit-plane quantization & CPU clock sweep
+const HEXGRID = /* glsl */ `
+  vec4 hexCoords(vec2 p) {
+    vec2 r = vec2(1.0, 1.7320508);
+    vec2 h = r * 0.5;
+    vec2 a = mod(p, r) - h;
+    vec2 b = mod(p - h, r) - h;
+    vec2 gv = dot(a, a) < dot(b, b) ? a : b;
+    float edgeDist = 0.5 - max(dot(abs(gv), vec2(0.5, 0.8660254)), abs(gv.x));
+    vec2 id = p - gv;
+    return vec4(gv.x, gv.y, edgeDist, hash(floor(id * 10.0)));
+  }
+
+  void main() {
+    vec2 a = aspectV();
+    vec2 d = (vUv - uPointer) * a;
+    float dist = length(d);
+    float mask = smoothstep(0.42, 0.06, dist) * uActive;
+
+    // Click: horizontal CPU clock-pulse sweep
+    float sweepPos = uClick * 0.72;
+    float sweep = exp(-abs(vUv.x - sweepPos) * 14.0) * exp(-uClick * 0.9) * step(0.0, uClick);
+    float energy = clamp(mask + sweep * 1.15, 0.0, 1.0);
+
+    vec4 hx = hexCoords(vUv * a * 26.0);
+    vec2 cellCenterUv = vUv - (hx.xy / (a * 26.0));
+    float jitter = (hx.w - 0.5) * 0.008 * energy;
+    vec2 uvBase = cover(vUv);
+    vec2 uvCell = cover(cellCenterUv + vec2(jitter, 0.0));
+
+    vec3 base = texture2D(uTex, uvBase).rgb;
+    vec3 sampled = texture2D(uTex, uvCell).rgb;
+    float cellLuma = luma(sampled);
+
+    // 4-level bit-plane quantization inside the silicon lattice
+    float quant = floor(cellLuma * 4.5 + 0.25) / 4.0;
+    vec3 dieCol = mix(vec3(0.015), SILVER, quant * 0.92);
+
+    // Sobel circuit trace highlight
+    vec2 px = 1.6 / uImg;
+    float gx = luma(texture2D(uTex, uvBase + vec2(px.x, 0.0)).rgb) - luma(texture2D(uTex, uvBase - vec2(px.x, 0.0)).rgb);
+    float gy = luma(texture2D(uTex, uvBase + vec2(0.0, px.y)).rgb) - luma(texture2D(uTex, uvBase - vec2(0.0, px.y)).rgb);
+    float trace = clamp(length(vec2(gx, gy)) * 3.6, 0.0, 1.0);
+
+    float wire = smoothstep(0.055, 0.012, hx.z);
+    float pulse = 0.5 + 0.5 * sin(uTime * 5.0 + hx.w * 28.0);
+
+    vec3 fx = dieCol * 0.78;
+    fx += SILVER * wire * (0.18 + cellLuma * 0.55) * (0.7 + 0.3 * pulse);
+    fx += SILVER * trace * 0.9;
+    fx += mix(BONE, BLOOD * 2.2, step(0.84, hx.w)) * wire * sweep * 0.85;
+
+    vec3 col = mix(base, fx, energy * 0.92);
+    col += SILVER * exp(-abs(vUv.x - sweepPos) * 75.0) * exp(-uClick * 1.1) * 0.55;
+    gl_FragColor = vec4(col + grain(), 1.0);
+  }
+`;
+
+// 06 — Copperplate / silverpoint etching: multi-angle cross-hatching & razor thorn highlights
+const ETCHING = /* glsl */ `
+  void main() {
+    vec2 a = aspectV();
+    vec2 d = (vUv - uPointer) * a;
+    float r = length(d);
+    float mask = smoothstep(0.46, 0.07, r) * uActive;
+
+    // Click: radial burin engraving ring
+    float ringD = abs(length((vUv - uClickPos) * a) - uClick * 0.48);
+    float ring = exp(-ringD * 22.0) * exp(-uClick * 1.0) * step(0.0, uClick);
+    float energy = clamp(mask + ring * 1.1, 0.0, 1.0);
+
+    vec2 uv = cover(vUv);
+    vec3 base = texture2D(uTex, uv).rgb;
+    float l = luma(base);
+
+    // Three-layer diagonal & horizontal intaglio hatching
+    vec2 fc = gl_FragCoord.xy;
+    float h1 = smoothstep(-0.15, 0.35, sin((fc.x + fc.y) * 1.05));
+    float h2 = smoothstep(-0.15, 0.35, sin((fc.x - fc.y) * 1.05));
+    float h3 = smoothstep(-0.1, 0.45, sin(fc.y * 1.6 + sin(fc.x * 0.04) * 2.0));
+
+    float ink = 1.0;
+    ink *= mix(h1, 1.0, smoothstep(0.55, 0.82, l));
+    ink *= mix(h2, 1.0, smoothstep(0.28, 0.56, l));
+    ink *= mix(h3, 1.0, smoothstep(0.10, 0.32, l));
+
+    // Sharp silhouette edges for thorns / metalwork
+    vec2 px = 1.4 / uImg;
+    float gx = luma(texture2D(uTex, uv + vec2(px.x, 0.0)).rgb) - luma(texture2D(uTex, uv - vec2(px.x, 0.0)).rgb);
+    float gy = luma(texture2D(uTex, uv + vec2(0.0, px.y)).rgb) - luma(texture2D(uTex, uv - vec2(0.0, px.y)).rgb);
+    float edge = clamp(length(vec2(gx, gy)) * 4.2, 0.0, 1.0);
+
+    vec3 plate = mix(vec3(0.015), mix(BONE, SILVER, 0.65), ink * (0.28 + l * 0.85));
+    plate += SILVER * edge * 0.95;
+    plate += BLOOD * 2.0 * edge * (0.35 + 0.65 * smoothstep(0.35, 0.0, r));
+
+    // Brief negative silver flash on the expanding burin ring
+    vec3 inverted = SILVER * (1.0 - ink * 0.85) + BLOOD * edge;
+    plate = mix(plate, inverted, clamp(ring * 0.85, 0.0, 1.0));
+
+    vec3 col = mix(base, plate, energy * 0.94);
+    gl_FragColor = vec4(col + grain(), 1.0);
+  }
+`;
+
+// 07 — Topographic contour + botanical micro-pixel stipple field
+const CONTOUR = /* glsl */ `
+  void main() {
+    vec2 a = aspectV();
+    vec2 d = (vUv - uPointer) * a;
+    float r = length(d);
+    float mask = smoothstep(0.45, 0.06, r) * uActive;
+
+    float waveD = abs(length((vUv - uClickPos) * a) - uClick * 0.44);
+    float wave = exp(-waveD * 18.0) * exp(-uClick * 0.85) * step(0.0, uClick);
+    float energy = clamp(mask + wave * 1.15, 0.0, 1.0);
+
+    vec2 uv = cover(vUv);
+    vec3 base = texture2D(uTex, uv).rgb;
+
+    // 5-tap smoothed luminance so elevation isolines stay crisp and organic
+    vec2 px = 2.6 / uImg;
+    float l = luma(base) * 0.40;
+    l += luma(texture2D(uTex, uv + vec2(px.x, 0.0)).rgb) * 0.15;
+    l += luma(texture2D(uTex, uv - vec2(px.x, 0.0)).rgb) * 0.15;
+    l += luma(texture2D(uTex, uv + vec2(0.0, px.y)).rgb) * 0.15;
+    l += luma(texture2D(uTex, uv - vec2(0.0, px.y)).rgb) * 0.15;
+
+    float levels = 12.0;
+    float phase = l * levels - uTime * 0.35 + wave * 1.8;
+    float iso = abs(fract(phase) - 0.5);
+    float line = smoothstep(0.085, 0.018, iso);
+    float major = smoothstep(0.09, 0.02, abs(fract(phase * 0.25) - 0.5));
+
+    // Drifting micro-pixel stipple points
+    vec2 ptGrid = floor((gl_FragCoord.xy + vec2(sin(uTime * 1.4 + vUv.y * 8.0), cos(uTime * 1.2 + vUv.x * 8.0)) * 2.5) / 3.0);
+    float dotMask = step(0.62, hash(ptGrid)) * step(0.16, l);
+
+    vec3 topo = vec3(0.018) + base * 0.24;
+    topo += mix(BONE, SILVER, major) * line * (0.45 + l * 0.9);
+    topo += SILVER * dotMask * l * 0.72;
+    topo += BONE * wave * line * 0.65;
+
+    vec3 col = mix(base, topo, energy * 0.95);
+    gl_FragColor = vec4(col + grain(), 1.0);
+  }
+`;
+
+// 08 — Faceted obsidian prism: Voronoi crystal shards with specular bevels & chromatic refraction
+const PRISM = /* glsl */ `
+  void main() {
+    vec2 a = aspectV();
+    vec2 d = (vUv - uPointer) * a;
+    float r = length(d);
+    float mask = smoothstep(0.46, 0.05, r) * uActive;
+
+    float shockD = abs(length((vUv - uClickPos) * a) - uClick * 0.52);
+    float shock = exp(-shockD * 20.0) * exp(-uClick * 0.95) * step(0.0, uClick);
+    float energy = clamp(mask + shock * 1.2, 0.0, 1.0);
+
+    vec2 p = vUv * a * 7.5;
+    vec2 n = floor(p);
+    vec2 f = fract(p);
+
+    float d1 = 8.0;
+    float d2 = 8.0;
+    vec2 bestVec = vec2(0.0);
+    float bestId = 0.0;
+
+    for (int j = -1; j <= 1; j++) {
+      for (int i = -1; i <= 1; i++) {
+        vec2 g = vec2(float(i), float(j));
+        vec2 cell = n + g;
+        vec2 rnd = vec2(hash(cell), hash(cell + vec2(37.2, 17.9)));
+        vec2 o = 0.5 + 0.42 * sin(uTime * 0.55 + 6.2831 * rnd);
+        vec2 diff = g + o - f;
+        float distSq = dot(diff, diff);
+        if (distSq < d1) {
+          d2 = d1;
+          d1 = distSq;
+          bestVec = diff;
+          bestId = rnd.x;
+        } else if (distSq < d2) {
+          d2 = distSq;
+        }
+      }
+    }
+
+    float border = sqrt(d2) - sqrt(d1);
+    float bevel = smoothstep(0.085, 0.012, border);
+
+    vec2 refractOff = bestVec * 0.022 * energy;
+    vec2 uvR = cover(vUv + refractOff * 1.35);
+    vec2 uvG = cover(vUv + refractOff);
+    vec2 uvB = cover(vUv + refractOff * 0.65);
+
+    vec3 base = texture2D(uTex, cover(vUv)).rgb;
+    vec3 shards = vec3(
+      texture2D(uTex, uvR).r,
+      texture2D(uTex, uvG).g,
+      texture2D(uTex, uvB).b
+    );
+
+    // Subtle facet tilt shading + sharp silver crystal edge
+    float facetShade = 0.78 + 0.36 * bestId;
+    shards = mix(shards, vec3(luma(shards)) * SILVER, 0.32) * facetShade;
+    shards += SILVER * bevel * (0.55 + shock * 0.9);
+    shards += mix(BONE, BLOOD * 1.8, step(0.75, bestId)) * bevel * 0.28;
+
+    vec3 col = mix(base, shards, energy * 0.94);
+    gl_FragColor = vec4(col + grain(), 1.0);
+  }
+`;
+
+// 09 — Tactical matrix & depth-probe reticle (7x6 evaluation grid)
+const GRID = /* glsl */ `
+  void main() {
+    vec2 a = aspectV();
+    vec2 colsRows = vec2(7.0, 6.0);
+    vec2 gUv = vUv * colsRows;
+    vec2 cell = floor(gUv);
+    vec2 f = fract(gUv);
+    vec2 ptrCell = floor(uPointer * colsRows);
+
+    vec2 uv = cover(vUv);
+    vec3 base = texture2D(uTex, uv).rgb;
+    vec2 cellCenterUv = cover((cell + 0.5) / colsRows);
+    float cellLuma = luma(texture2D(uTex, cellCenterUv).rgb);
+
+    // Grid lines + precision corner ticks
+    float lineX = smoothstep(0.032, 0.008, min(f.x, 1.0 - f.x));
+    float lineY = smoothstep(0.032, 0.008, min(f.y, 1.0 - f.y));
+    float gridLine = max(lineX, lineY);
+
+    float sameCol = 1.0 - step(0.5, abs(cell.x - ptrCell.x));
+    float sameCell = sameCol * (1.0 - step(0.5, abs(cell.y - ptrCell.y)));
+
+    // Crosshair reticle centered on cursor
+    vec2 d = abs(vUv - uPointer) * a;
+    float crossHair = (exp(-d.x * 260.0) + exp(-d.y * 260.0)) * exp(-length(d) * 5.0) * uActive;
+    float reticleRing = exp(-abs(length(d) - 0.065) * 90.0) * uActive;
+
+    // Click: vertical column drop scan from click X
+    float dropY = 1.0 - fract(uClick * 0.75);
+    float dropBeam = exp(-abs(vUv.y - dropY) * 32.0) * exp(-abs(vUv.x - uClickPos.x) * 18.0) * exp(-uClick * 0.9) * step(0.0, uClick);
+    float lockFlash = exp(-uClick * 3.5) * step(0.0, uClick);
+
+    float energy = clamp(uActive * 0.92 + lockFlash, 0.0, 1.0);
+    vec3 tactical = base * mix(1.0, 0.62, energy);
+    tactical += SILVER * gridLine * (0.14 + sameCol * 0.28 + sameCell * 0.45) * energy;
+    tactical += BONE * sameCol * (0.06 + cellLuma * 0.14) * uActive;
+    tactical += SILVER * sameCell * step(0.45, cellLuma) * 0.12 * uActive;
+    tactical += SILVER * (crossHair * 0.65 + reticleRing * 0.75);
+    tactical += mix(SILVER, BLOOD * 2.5, 0.35) * (dropBeam * 1.1 + sameCell * lockFlash * 0.45);
+
+    gl_FragColor = vec4(tactical + grain(), 1.0);
+  }
+`;
+
 const EFFECTS: Record<ImageEffect, string> = {
   relight: RELIGHT,
   scan: SCAN,
   dither: DITHER,
   mercury: MERCURY,
+  hexgrid: HEXGRID,
+  etching: ETCHING,
+  contour: CONTOUR,
+  prism: PRISM,
+  grid: GRID,
 };
 
 // Seconds of animation each click/burst keeps alive before going idle
@@ -198,6 +471,11 @@ const CLICK_LIFE: Record<ImageEffect, number> = {
   scan: 2.6,
   dither: 4,
   mercury: 3,
+  hexgrid: 2.4,
+  etching: 2.2,
+  contour: 2.8,
+  prism: 2.6,
+  grid: 2.2,
 };
 
 interface ReactiveImageProps {
