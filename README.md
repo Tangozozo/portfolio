@@ -10,7 +10,7 @@
 [![Three.js](https://img.shields.io/badge/Three.js-GLSL-18181b?style=flat-square&logo=threedotjs&logoColor=white)](#webgl-hero-modes)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](#tech-stack)
 
-[Live Site](https://tangozozo.github.io/portfolio/) · [WebGL Modes](#webgl-hero-modes) · [Featured Projects](#featured-projects) · [Architecture](#architecture) · [Quick Start](#quick-start)
+**🇬🇧 English** · [🇫🇷 Français](README.fr.md) · [Live Site](https://tangozozo.github.io/portfolio/) · [WebGL Modes](#webgl-hero-modes) · [Featured Projects](#featured-projects) · [Architecture](#architecture) · [Quick Start](#quick-start)
 
 <br />
 
