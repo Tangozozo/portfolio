@@ -30,22 +30,22 @@ export const CAPABILITIES: CapabilityGroup[] = [
     index: "01",
     title: "Frontend & Interfaces",
     description:
-      "Semantic HTML, modern CSS, interactive JavaScript/TypeScript, and motion that serves clarity.",
-    items: ["HTML5", "CSS3 / Tailwind", "JavaScript", "TypeScript", "Next.js / React"],
+      "Semantic HTML, modern CSS, ES Modules / TypeScript, offline-capable PWAs, and motion that serves clarity.",
+    items: ["TypeScript / ES Modules", "Next.js / React", "PWA & Web Workers", "CSS3 / Tailwind", "HTML5"],
   },
   {
     index: "02",
-    title: "Automation & Tooling",
+    title: "Systems, Data & Tooling",
     description:
-      "Python scripts for data collection, real-time monitoring, structured filtering, and workflow automation.",
-    items: ["Python", "Data Parsing", "Real-Time Polling", "Filtering Pipelines", "CLI Tooling"],
+      "Client-side binary tooling, Firebase & SQLite backends, Python pipelines, and automated verification.",
+    items: ["Python", "Firebase / SQLite", "Binary & ASM Tooling", "Data Pipelines", "CLI & Test Suites"],
   },
   {
     index: "03",
     title: "3D, Visuals & Craft",
     description:
-      "Spatial thinking from 3D/VR kitchen modeling and scale-model finishing, brought to WebGL and UI polish.",
-    items: ["Three.js / GLSL", "GSAP & Lenis", "3D Modeling / VR", "Responsive Design", "Git & GitHub"],
+      "Spatial thinking from 3D/VR kitchen modeling and scale-model finishing, brought to native WebGL, GLSL, and UI polish.",
+    items: ["WebGL / Three.js / GLSL", "GSAP & Lenis", "3D Modeling / VR", "Responsive Design", "Git & GitHub"],
   },
 ];
 
